@@ -1,0 +1,27 @@
+{{#if error}}
+    <div class="alert alert-danger" role="alert">
+        {{error}}
+    </div>
+{{/if}}
+
+{{#if success}}
+    <div class="alert alert-success" role="status">
+        {{success}}
+    </div>
+{{/if}}
+
+{{#if errors}}
+    <div class="alert alert-danger" role="alert">
+
+        <p class="fw-semibold mb-2">
+            Verifique los siguientes campos:
+        </p>
+
+        <ul class="mb-0 ps-3">
+            {{#each errors}}
+                <li>{{this.msg}}</li>
+            {{/each}}
+        </ul>
+
+    </div>
+{{/if}}
