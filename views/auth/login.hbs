@@ -67,20 +67,17 @@
 
                 <div class="mb-3">
 
-                    <label for="email"
-                           class="form-label">
-
-                        Correo electrónico
-
+                    <label for="email" class="form-label">
+                        Correo o nombre de usuario
                     </label>
 
-                    <input type="email"
+                    <input type="text"
                            class="form-control auth-input"
                            id="email"
                            name="email"
                            value="{{email}}"
-                           placeholder="correo@ejemplo.com"
-                           autocomplete="email"
+                           placeholder="Correo o nombre de usuario"
+                           autocomplete="username"
                            maxlength="254"
                            required>
 
@@ -129,29 +126,34 @@
 
             </form>
 
-            {{#if registrationEnabled}}
-                <div class="auth-divider">
-                    <span>¿Eres nuevo en AppCenar?</span>
-                </div>
+            <div class="auth-divider">
+                <span>¿Eres nuevo en AppCenar?</span>
+            </div>
 
-                <a href="/auth/register"
-                   class="btn btn-outline-brand w-100 py-3">
+            <a href="/auth/register"
+               class="btn btn-outline-brand w-100 py-3 mb-2">
 
-                    Crear una cuenta
+                Registrarme como cliente o delivery
+
+            </a>
+
+            <a href="/auth/register-commerce"
+               class="btn btn-outline-brand w-100 py-3">
+
+                Registrarme como comercio
+
+            </a>
+
+            <div class="text-center mt-3">
+
+                <a href="/auth/forgot-password"
+                   class="auth-link">
+
+                    ¿Olvidaste tu contraseña?
 
                 </a>
-            {{/if}}
 
-            {{#if passwordRecoveryEnabled}}
-                <div class="text-center mt-3">
-                    <a href="/auth/forgot-password"
-                       class="auth-link">
-
-                        ¿Olvidaste tu contraseña?
-
-                    </a>
-                </div>
-            {{/if}}
+            </div>
 
             <p class="auth-copyright">
                 AppCenar · Todos los derechos reservados.

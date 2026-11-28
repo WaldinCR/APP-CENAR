@@ -11,6 +11,12 @@ const {
 
 const authRoutes = require('./routes/authRoutes');
 
+const upload = require('./middlewares/uploadMiddleware');
+
+const {
+    requireGuest
+} = require('./middlewares/authMiddleware');
+
 const csrfProtection = require(
     './middlewares/csrfMiddleware'
 );
@@ -120,6 +126,18 @@ app.use((req, res, next) => {
     next();
 });
 
+app.post(
+    '/auth/register',
+    requireGuest,
+    upload.single('photo')
+);
+
+app.post(
+    '/auth/register-commerce',
+    requireGuest,
+    upload.single('logo')
+);
+
 app.use(csrfProtection);
 
 app.get('/', (req, res) => {
@@ -142,8 +160,13 @@ app.use(notFound);
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(
         `AppCenar ejecutándose en http://localhost:${PORT}`
     );
+});
+
+server.on('error', (error) => {
+    console.error('Error del servidor:', error);
+    process.exit(1);
 });
