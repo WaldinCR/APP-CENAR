@@ -1,0 +1,88 @@
+name: Reviewer by author gate
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  reviewer-by-author-gate:
+    name: reviewer-by-author-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the authorized reviewer approval
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const pullNumber = context.payload.pull_request?.number;
+            if (!Number.isInteger(pullNumber)) {
+              core.setFailed("The pull request number is unavailable.");
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const { data: pull } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pullNumber,
+            });
+
+            const reviewerByAuthor = {
+              waldincr: "walcito",
+              danielmedinabatistas01: "WaldinCR",
+              franklinjosebaez: "WaldinCR",
+            };
+            const author = pull.user?.login;
+            const expectedReviewer = author ? reviewerByAuthor[author.toLowerCase()] : undefined;
+            if (!expectedReviewer) {
+              core.setFailed(`No authorized reviewer rule exists for PR author "${author ?? "unknown"}".`);
+              return;
+            }
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number: pullNumber,
+              per_page: 100,
+            });
+
+            let latestReview;
+            let latestTime = -1;
+            for (const review of reviews) {
+              if (
+                review.user?.login?.toLowerCase() !== expectedReviewer.toLowerCase() ||
+                !review.submitted_at
+              ) {
+                continue;
+              }
+
+              const submittedAt = Date.parse(review.submitted_at);
+              if (!Number.isFinite(submittedAt)) {
+                core.setFailed("A review from the authorized reviewer has an invalid submission time.");
+                return;
+              }
+
+              if (
+                submittedAt > latestTime ||
+                (submittedAt === latestTime && review.id > (latestReview?.id ?? -1))
+              ) {
+                latestReview = review;
+                latestTime = submittedAt;
+              }
+            }
+
+            if (!latestReview || latestReview.state !== "APPROVED") {
+              core.setFailed(`The latest submitted review from ${expectedReviewer} is not an approval.`);
+              return;
+            }
+
+            if (latestReview.commit_id !== pull.head.sha) {
+              core.setFailed(`The approval from ${expectedReviewer} is stale for the current PR head.`);
+              return;
+            }
+
+            core.info(`${expectedReviewer}'s latest review approves the current PR head.`);
