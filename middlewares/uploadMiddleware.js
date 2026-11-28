@@ -10,9 +10,13 @@ const fileFilter = (req, file, cb) => {
     ];
 
     if (!allowedTypes.includes(file.mimetype)) {
-        return cb(
-            new Error('Formato de imagen no permitido.')
+        const error = new Error(
+            'Solo se permiten imagenes JPG, PNG y WEBP.'
         );
+
+        error.status = 415;
+
+        return cb(error);
     }
 
     cb(null, true);
@@ -23,7 +27,10 @@ const upload = multer({
     fileFilter,
     limits: {
         fileSize: 5 * 1024 * 1024,
-        files: 1
+        files: 1,
+        fields: 15,
+        fieldSize: 16 * 1024,
+        parts: 16
     }
 });
 

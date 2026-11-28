@@ -11,6 +11,10 @@ const {
 
 const authRoutes = require('./routes/authRoutes');
 
+const adminDashboardRoutes = require(
+    './routes/adminDashboardRoutes'
+);
+
 const upload = require('./middlewares/uploadMiddleware');
 
 const {
@@ -36,6 +40,18 @@ const PORT = process.env.PORT || 3000;
 
 const isProduction =
     process.env.NODE_ENV === 'production';
+
+const allowedEnvironments = [
+    'development',
+    'qa',
+    'test'
+];
+
+if (!allowedEnvironments.includes(process.env.NODE_ENV)) {
+    throw new Error(
+        'Este entorno requiere un almacenamiento persistente de sesiones.'
+    );
+}
 
 if (!process.env.SESSION_SECRET) {
     throw new Error(
@@ -155,6 +171,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+
+app.use('/admin', adminDashboardRoutes);
 
 app.use(notFound);
 
