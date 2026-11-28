@@ -1,0 +1,215 @@
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+
+                        <span class="brand-label">
+                            AppCenar
+                        </span>
+
+                        <h2 class="mt-3">
+                            Registrar comercio
+                        </h2>
+
+                        <p class="text-secondary">
+                            Registra tu negocio en AppCenar.
+                        </p>
+
+                    </div>
+
+                    {{> alerts}}
+
+                    <form action="/auth/register-commerce"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Nombre del comercio
+                                </label>
+
+                                <input type="text"
+                                       name="name"
+                                       class="form-control"
+                                       value="{{form.name}}"
+                                       maxlength="120"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Nombre de usuario
+                                </label>
+
+                                <input type="text"
+                                       name="userName"
+                                       class="form-control"
+                                       value="{{form.userName}}"
+                                       minlength="3"
+                                       maxlength="50"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Telefono
+                                </label>
+
+                                <input type="tel"
+                                       name="phone"
+                                       class="form-control"
+                                       value="{{form.phone}}"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Correo electronico
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       value="{{form.email}}"
+                                       maxlength="254"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">
+                                    Tipo de comercio
+                                </label>
+
+                                <select name="commerceTypeId"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Seleccione un tipo
+                                    </option>
+
+                                    {{#each commerceTypes}}
+                                        <option value="{{id}}"
+                                            {{#if selected}}selected{{/if}}>
+                                            {{name}}
+                                        </option>
+                                    {{/each}}
+
+                                </select>
+
+                                {{#unless commerceTypes}}
+                                    <div class="form-text">
+                                        No hay tipos de comercio disponibles.
+                                    </div>
+                                {{/unless}}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Hora de apertura
+                                </label>
+
+                                <input type="time"
+                                       name="openingTime"
+                                       class="form-control"
+                                       value="{{form.openingTime}}"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Hora de cierre
+                                </label>
+
+                                <input type="time"
+                                       name="closingTime"
+                                       class="form-control"
+                                       value="{{form.closingTime}}"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">
+                                    Logo del comercio
+                                </label>
+
+                                <input type="file"
+                                       name="logo"
+                                       class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       required>
+
+                                <div class="form-text">
+                                    JPG, PNG o WEBP. Maximo 5 MB.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Contraseña
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       autocomplete="new-password"
+                                       minlength="8"
+                                       maxlength="128"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Confirmar contraseña
+                                </label>
+
+                                <input type="password"
+                                       name="confirmPassword"
+                                       class="form-control"
+                                       autocomplete="new-password"
+                                       minlength="8"
+                                       maxlength="128"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-brand py-3"
+                                    {{#unless commerceTypes}}disabled{{/unless}}>
+                                Registrar comercio
+                            </button>
+
+                            <a href="/auth/login"
+                               class="btn btn-outline-secondary">
+                                Volver al inicio de sesion
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

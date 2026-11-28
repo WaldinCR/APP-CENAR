@@ -1,0 +1,166 @@
+<div class="auth-container">
+
+    <div class="auth-hero">
+
+        <div class="hero-content">
+
+            <span class="brand-label">
+                AppCenar
+            </span>
+
+            <h1>
+                Tu comida favorita,
+                a un clic de distancia.
+            </h1>
+
+            <p>
+                Descubre comercios, realiza tus pedidos
+                y disfruta donde quieras.
+            </p>
+
+            <div class="hero-decoration">
+                <span>🍔</span>
+                <span>🍕</span>
+                <span>🛵</span>
+            </div>
+
+        </div>
+
+        <div class="hero-footer">
+            AppCenar · Tu plataforma de pedidos
+        </div>
+
+    </div>
+
+    <div class="auth-form-section">
+
+        <div class="auth-form-wrapper">
+
+            <div class="mobile-brand">
+                AppCenar
+            </div>
+
+            <div class="mb-4">
+
+                <span class="welcome-label">
+                    BIENVENIDO
+                </span>
+
+                <h2 class="auth-title">
+                    Iniciar sesión
+                </h2>
+
+                <p class="text-secondary">
+                    Introduce tus credenciales para continuar.
+                </p>
+
+            </div>
+
+            {{> alerts}}
+
+            <form action="/auth/login"
+                  method="POST">
+
+                <input type="hidden"
+                       name="_csrf"
+                       value="{{csrfToken}}">
+
+                <div class="mb-3">
+
+                    <label for="email" class="form-label">
+                        Correo o nombre de usuario
+                    </label>
+
+                    <input type="text"
+                           class="form-control auth-input"
+                           id="email"
+                           name="email"
+                           value="{{email}}"
+                           placeholder="Correo o nombre de usuario"
+                           autocomplete="username"
+                           maxlength="254"
+                           required>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="password"
+                           class="form-label">
+
+                        Contraseña
+
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input type="password"
+                               class="form-control auth-input"
+                               id="password"
+                               name="password"
+                               placeholder="Tu contraseña"
+                               autocomplete="current-password"
+                               maxlength="256"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-password-toggle="password"
+                                aria-label="Mostrar contraseña"
+                                aria-pressed="false">
+
+                            Mostrar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-brand w-100 py-3">
+
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>¿Eres nuevo en AppCenar?</span>
+            </div>
+
+            <a href="/auth/register"
+               class="btn btn-outline-brand w-100 py-3 mb-2">
+
+                Registrarme como cliente o delivery
+
+            </a>
+
+            <a href="/auth/register-commerce"
+               class="btn btn-outline-brand w-100 py-3">
+
+                Registrarme como comercio
+
+            </a>
+
+            <div class="text-center mt-3">
+
+                <a href="/auth/forgot-password"
+                   class="auth-link">
+
+                    ¿Olvidaste tu contraseña?
+
+                </a>
+
+            </div>
+
+            <p class="auth-copyright">
+                AppCenar · Todos los derechos reservados.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
