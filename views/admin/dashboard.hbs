@@ -1,0 +1,96 @@
+<div class="container py-4">
+
+    <h1 class="mb-2">
+        Dashboard de administracion
+    </h1>
+
+    <p class="text-secondary mb-4">
+        Resumen general de AppCenar
+    </p>
+
+    {{> alerts}}
+
+    {{#if metrics}}
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6>Total de pedidos</h6>
+                        <h2>{{metrics.totalOrders}}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6>Pedidos del dia</h6>
+                        <h2>{{metrics.todayOrders}}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6>Total de productos</h6>
+                        <h2>{{metrics.totalProducts}}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Clientes</h5>
+
+                        <p class="text-success">
+                            Activos: {{metrics.activeClients}}
+                        </p>
+
+                        <p class="text-danger mb-0">
+                            Inactivos: {{metrics.inactiveClients}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Delivery</h5>
+
+                        <p class="text-success">
+                            Activos: {{metrics.activeDeliveries}}
+                        </p>
+
+                        <p class="text-danger mb-0">
+                            Inactivos: {{metrics.inactiveDeliveries}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Comercios</h5>
+
+                        <p class="text-success">
+                            Activos: {{metrics.activeCommerces}}
+                        </p>
+
+                        <p class="text-danger mb-0">
+                            Inactivos: {{metrics.inactiveCommerces}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {{/if}}
+
+</div>
