@@ -28,6 +28,8 @@ const adminCommerceTypeRoutes = require(
     './routes/adminCommerceTypeRoutes'
 );
 
+const commerceRoutes = require('./routes/commerceRoutes');
+
 const upload = require('./middlewares/uploadMiddleware');
 
 const {
@@ -133,6 +135,9 @@ app.use((req, res, next) => {
     res.locals.isAdmin =
         req.session.user?.role === 'admin';
 
+    res.locals.isCommerce =
+        req.session.user?.role === 'commerce';
+
     res.locals.currentYear =
         new Date().getFullYear();
 
@@ -162,6 +167,15 @@ app.post(
     upload.single('icon')
 );
 
+app.post(
+    [
+        '/commerce/products/create',
+        '/commerce/products/:id/edit'
+    ],
+    requireRole('commerce'),
+    upload.single('image')
+);
+
 app.use(csrfProtection);
 
 app.get('/', (req, res) => {
@@ -185,6 +199,8 @@ app.use('/admin/configuration', adminConfigurationRoutes);
 app.use('/admin/commerce-types', adminCommerceTypeRoutes);
 
 app.use('/admin', adminDashboardRoutes);
+
+app.use('/commerce', commerceRoutes);
 
 app.use(notFound);
 

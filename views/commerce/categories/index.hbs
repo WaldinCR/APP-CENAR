@@ -1,0 +1,78 @@
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="mb-2">
+                Categorías
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Agrupan los productos de su catálogo
+            </p>
+        </div>
+
+        <a href="/commerce/categories/create"
+           class="btn btn-brand">
+            Crear categoría
+        </a>
+
+    </div>
+
+    {{> alerts}}
+
+    {{#if categories}}
+
+        <div class="row g-3">
+
+            {{#each categories}}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="mb-1">{{name}}</h5>
+
+                            <span class="text-secondary small mb-2">
+                                Productos: {{productCount}}
+                            </span>
+
+                            <p class="text-secondary flex-grow-1">
+                                {{description}}
+                            </p>
+
+                            <div class="d-flex gap-2">
+                                <a href="/commerce/categories/{{id}}/edit"
+                                   class="btn btn-outline-brand btn-sm">
+                                    Editar
+                                </a>
+
+                                <a href="/commerce/categories/{{id}}/delete"
+                                   class="btn btn-outline-danger btn-sm">
+                                    Eliminar
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {{/each}}
+
+        </div>
+
+    {{else}}
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                No ha creado categorías.
+            </div>
+        </div>
+
+    {{/if}}
+
+</div>
