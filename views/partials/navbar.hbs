@@ -37,6 +37,24 @@
                         </a>
                     </li>
 
+                    {{#if isAdmin}}
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="/admin/configuration">
+                                Configuracion
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="/admin/commerce-types">
+                                Tipos de comercio
+                            </a>
+                        </li>
+
+                    {{/if}}
+
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">

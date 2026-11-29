@@ -49,11 +49,10 @@ function errorHandler(error, req, res, next) {
         return res.status(status).render('errors/400', {
             title: 'Solicitud no valida',
             message,
-            backUrl: req.path === '/auth/register-commerce'
-                ? '/auth/register-commerce'
-                : req.path === '/auth/register'
-                    ? '/auth/register'
-                    : '/'
+            backUrl: req.method === 'POST' &&
+                /^\/(?![/\\])/.test(req.originalUrl)
+                ? req.originalUrl
+                : '/'
         });
     }
 

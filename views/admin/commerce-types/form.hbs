@@ -1,0 +1,108 @@
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-10 col-lg-7">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">
+                        {{title}}
+                    </h2>
+
+                    {{> alerts}}
+
+                    <form action="{{action}}"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <label for="name" class="form-label">
+                                    Nombre
+                                </label>
+
+                                <input type="text"
+                                       id="name"
+                                       name="name"
+                                       class="form-control"
+                                       value="{{form.name}}"
+                                       maxlength="80"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">
+                                    Descripcion
+                                </label>
+
+                                <input type="text"
+                                       id="description"
+                                       name="description"
+                                       class="form-control"
+                                       value="{{form.description}}"
+                                       maxlength="250"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="icon" class="form-label">
+                                    Icono
+                                </label>
+
+                                {{#if form.icon}}
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <img src="{{form.icon}}"
+                                             alt="Icono actual"
+                                             class="commerce-type-icon">
+
+                                        <span class="text-secondary small">
+                                            Icono actual. Seleccione otro solo si desea cambiarlo.
+                                        </span>
+                                    </div>
+                                {{/if}}
+
+                                <input type="file"
+                                       id="icon"
+                                       name="icon"
+                                       class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       {{#unless isEdit}}required{{/unless}}>
+
+                                <div class="form-text">
+                                    JPG, PNG o WEBP. Maximo 5 MB.
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-2 mt-4">
+                            <a href="/admin/commerce-types"
+                               class="btn btn-outline-brand">
+                                Volver
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-brand">
+                                {{#if isEdit}}Guardar{{else}}Crear{{/if}}
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
