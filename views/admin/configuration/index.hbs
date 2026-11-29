@@ -1,0 +1,42 @@
+<div class="container py-4">
+
+    <h1 class="mb-2">
+        Configuracion
+    </h1>
+
+    <p class="text-secondary mb-4">
+        Valores generales del sistema
+    </p>
+
+    {{> alerts}}
+
+    <div class="row">
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6>ITBIS</h6>
+
+                    <h2 class="mb-1">{{itbis.value}}%</h2>
+
+                    <p class="text-secondary small mb-4">
+                        Se aplica al subtotal de cada pedido nuevo.
+                    </p>
+
+                    <a href="/admin/configuration/edit"
+                       class="btn btn-brand">
+                        Editar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,67 @@
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <img src="{{commerceType.icon}}"
+                         alt="Icono de {{commerceType.name}}"
+                         class="commerce-type-icon mb-3">
+
+                    <h4 class="mb-3">
+                        ¿Está seguro que desea eliminar este tipo de comercio y todos los comercios asociado a este tipo?
+                    </h4>
+
+                    <p class="fw-semibold mb-3">
+                        {{commerceType.name}}
+                    </p>
+
+                    {{#if hasDependencies}}
+                        <div class="alert alert-warning text-start" role="alert">
+                            Esta acción no se puede deshacer y también eliminará:
+
+                            <ul class="mb-0 mt-2 ps-3">
+                                <li>{{impact.commerces}} comercio(s) y sus cuentas</li>
+                                <li>{{impact.products}} producto(s) y sus categorías</li>
+                                <li>{{impact.orders}} pedido(s) y los favoritos relacionados</li>
+                            </ul>
+                        </div>
+                    {{else}}
+                        <p class="text-secondary">
+                            Este tipo no tiene comercios asociados.
+                        </p>
+                    {{/if}}
+
+                    <form action="/admin/commerce-types/{{commerceType.id}}/delete"
+                          method="POST"
+                          class="d-flex justify-content-center gap-2 mt-4">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <a href="/admin/commerce-types"
+                           class="btn btn-outline-brand">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Aceptar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

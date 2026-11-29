@@ -79,3 +79,11 @@ body {
 .alert {
     border-radius: 12px;
 }
+
+.commerce-type-icon {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--brand-light);
+}
