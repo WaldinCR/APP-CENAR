@@ -1,5 +1,10 @@
 const env = require('./config/env');
 
+const {
+    connectDatabase,
+    disconnectDatabase
+} = require('./config/db');
+
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -160,13 +165,32 @@ app.use(notFound);
 
 app.use(errorHandler);
 
-const server = app.listen(PORT, () => {
-    console.log(
-        `AppCenar (${env.nodeEnv}) ejecutándose en http://localhost:${PORT}`
-    );
-});
+async function start() {
+    const databaseName = await connectDatabase();
 
-server.on('error', (error) => {
-    console.error('Error del servidor:', error);
+    const server = app.listen(PORT, () => {
+        console.log(
+            `AppCenar (${env.nodeEnv}) ejecutándose en http://localhost:${PORT} con la base de datos "${databaseName}"`
+        );
+    });
+
+    server.on('error', (error) => {
+        console.error('Error del servidor:', error);
+        process.exit(1);
+    });
+
+    const shutdown = () => {
+        server.close(async () => {
+            await disconnectDatabase();
+            process.exit(0);
+        });
+    };
+
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+}
+
+start().catch(error => {
+    console.error(error.message);
     process.exit(1);
 });

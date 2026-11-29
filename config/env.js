@@ -3,7 +3,7 @@ const fs = require('fs');
 const dotenv = require('dotenv');
 
 const ALLOWED_ENVIRONMENTS = ['development', 'qa'];
-const REQUIRED_VARIABLES = ['PORT', 'SESSION_SECRET', 'API_URL'];
+const REQUIRED_VARIABLES = ['PORT', 'SESSION_SECRET', 'API_URL', 'MONGODB_URI'];
 
 const nodeEnv = process.env.NODE_ENV;
 
@@ -49,9 +49,16 @@ if (!['http:', 'https:'].includes(apiUrl.protocol)) {
     throw new Error('API_URL debe usar http o https.');
 }
 
+const mongodbUri = process.env.MONGODB_URI.trim();
+
+if (!/^mongodb(\+srv)?:\/\//.test(mongodbUri)) {
+    throw new Error('MONGODB_URI debe comenzar con mongodb:// o mongodb+srv://.');
+}
+
 module.exports = Object.freeze({
     nodeEnv,
     port,
     sessionSecret: process.env.SESSION_SECRET,
-    apiUrl: apiUrl.href.replace(/\/+$/, '')
+    apiUrl: apiUrl.href.replace(/\/+$/, ''),
+    mongodbUri
 });
