@@ -49,7 +49,8 @@ function errorHandler(error, req, res, next) {
         return res.status(status).render('errors/400', {
             title: 'Solicitud no valida',
             message,
-            backUrl: req.method === 'POST'
+            backUrl: req.method === 'POST' &&
+                /^\/(?![/\\])/.test(req.originalUrl)
                 ? req.originalUrl
                 : '/'
         });
