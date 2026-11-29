@@ -1,6 +1,4 @@
-const API_URL = (
-    process.env.API_URL || 'http://localhost:4000'
-).replace(/\/+$/, '');
+const { apiUrl: API_URL } = require('../config/env');
 
 async function request(endpoint, options = {}) {
     const headers = {
