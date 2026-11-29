@@ -1,10 +1,11 @@
 # AppCenar
 
-Aplicación web MVC (Express + Handlebars + Bootstrap) para pedidos a comercios. Consume ApiCenar para todos los datos; no se conecta directamente a MongoDB.
+Aplicación web MVC (Express + Handlebars + Bootstrap + Mongoose) para pedidos a comercios.
 
 ## Requisitos
 
 - Node.js 20 o superior
+- MongoDB ejecutándose en la URL configurada en `MONGODB_URI`
 - ApiCenar ejecutándose en la URL configurada en `API_URL`
 
 ## Instalación
@@ -22,8 +23,9 @@ Complete `SESSION_SECRET` en cada archivo con un valor largo y aleatorio. Los ar
 | `PORT` | Puerto de AppCenar | 3000 | 3001 |
 | `SESSION_SECRET` | Secreto de la cookie de sesión | requerido | requerido |
 | `API_URL` | URL base de ApiCenar | http://localhost:4000 | http://localhost:4001 |
+| `MONGODB_URI` | Conexión a MongoDB; cada entorno usa su propia base | mongodb://127.0.0.1:27017/appcenar_dev | mongodb://127.0.0.1:27017/appcenar_qa |
 
-Si falta alguna variable, la aplicación no arranca y muestra cuáles faltan.
+Si falta alguna variable o no se puede conectar a MongoDB, la aplicación no arranca y muestra el motivo.
 
 ## Ejecución
 
@@ -35,7 +37,7 @@ npm run qa    # qa
 
 ## Estructura
 
-`controllers/`, `routes/`, `services/` (cliente de ApiCenar), `middlewares/`, `validators/`, `views/` (`layouts/layout.hbs` es el layout base), `public/`, `config/env.js` (carga y valida el entorno).
+`controllers/`, `routes/`, `services/` (cliente de ApiCenar), `middlewares/`, `validators/`, `views/` (`layouts/layout.hbs` es el layout base), `public/`, `config/env.js` (carga y valida el entorno), `config/db.js` (conexión a MongoDB).
 
 ## Aprobación requerida del revisor
 

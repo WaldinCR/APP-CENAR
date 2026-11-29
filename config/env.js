@@ -3,7 +3,7 @@ const fs = require('fs');
 const dotenv = require('dotenv');
 
 const ALLOWED_ENVIRONMENTS = ['development', 'qa'];
-const REQUIRED_VARIABLES = ['PORT', 'SESSION_SECRET', 'API_URL'];
+const REQUIRED_VARIABLES = ['PORT', 'SESSION_SECRET', 'API_URL', 'MONGODB_URI'];
 
 const nodeEnv = process.env.NODE_ENV;
 
@@ -49,9 +49,27 @@ if (!['http:', 'https:'].includes(apiUrl.protocol)) {
     throw new Error('API_URL debe usar http o https.');
 }
 
+const mongodbUri = process.env.MONGODB_URI.trim();
+
+if (!/^mongodb(\+srv)?:\/\//.test(mongodbUri)) {
+    throw new Error('MONGODB_URI debe comenzar con mongodb:// o mongodb+srv://.');
+}
+
+const databaseName = mongodbUri
+    .replace(/^mongodb(\+srv)?:\/\//, '')
+    .split('/')[1]
+    ?.split('?')[0];
+
+if (!databaseName) {
+    throw new Error(
+        `MONGODB_URI debe incluir el nombre de la base de datos, por ejemplo mongodb://127.0.0.1:27017/appcenar_${nodeEnv === 'qa' ? 'qa' : 'dev'}.`
+    );
+}
+
 module.exports = Object.freeze({
     nodeEnv,
     port,
     sessionSecret: process.env.SESSION_SECRET,
-    apiUrl: apiUrl.href.replace(/\/+$/, '')
+    apiUrl: apiUrl.href.replace(/\/+$/, ''),
+    mongodbUri
 });
