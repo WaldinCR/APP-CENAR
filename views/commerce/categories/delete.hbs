@@ -1,0 +1,54 @@
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <h4 class="mb-3">
+                        ¿Está seguro que desea eliminar esta categoría?
+                    </h4>
+
+                    <p class="fw-semibold mb-3">
+                        {{category.name}}
+                    </p>
+
+                    {{#if productCount}}
+                        <div class="alert alert-warning text-start" role="alert">
+                            También se eliminarán {{productCount}} producto(s) de esta categoría.
+                            Los pedidos ya realizados no se modifican.
+                        </div>
+                    {{/if}}
+
+                    <form action="/commerce/categories/{{category.id}}/delete"
+                          method="POST"
+                          class="d-flex justify-content-center gap-2 mt-4">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <a href="/commerce/categories"
+                           class="btn btn-outline-brand">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Aceptar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

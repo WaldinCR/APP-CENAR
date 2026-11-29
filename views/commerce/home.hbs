@@ -1,0 +1,74 @@
+<div class="container py-4">
+
+    <h1 class="mb-2">
+        Pedidos
+    </h1>
+
+    <p class="text-secondary mb-4">
+        Pedidos recibidos por {{commerce.name}}, del más reciente al más antiguo
+    </p>
+
+    {{> alerts}}
+
+    {{#if orders}}
+
+        <div class="row g-3">
+
+            {{#each orders}}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <a href="/commerce/orders/{{id}}"
+                       class="card shadow-sm h-100 text-reset text-decoration-none order-card">
+
+                        <div class="card-body">
+
+                            <div class="d-flex align-items-center gap-3 mb-3">
+
+                                <img src="{{commerceLogo}}"
+                                     alt="Logo de {{commerceName}}"
+                                     class="commerce-type-icon">
+
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">{{commerceName}}</h5>
+
+                                    <span class="badge {{statusBadge}}">
+                                        {{statusLabel}}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <p class="mb-1">
+                                <strong>Total:</strong> {{total}}
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Productos:</strong> {{productCount}}
+                            </p>
+
+                            <p class="text-secondary small mb-0">
+                                {{createdAt}}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            {{/each}}
+
+        </div>
+
+    {{else}}
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                Todavía no ha recibido pedidos.
+            </div>
+        </div>
+
+    {{/if}}
+
+</div>
