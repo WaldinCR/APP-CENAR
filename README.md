@@ -1,5 +1,41 @@
 # AppCenar
-proyecto final leo
+
+Aplicación web MVC (Express + Handlebars + Bootstrap) para pedidos a comercios. Consume ApiCenar para todos los datos; no se conecta directamente a MongoDB.
+
+## Requisitos
+
+- Node.js 20 o superior
+- ApiCenar ejecutándose en la URL configurada en `API_URL`
+
+## Instalación
+
+```bash
+npm ci
+cp .env.development.example .env.development
+cp .env.qa.example .env.qa
+```
+
+Complete `SESSION_SECRET` en cada archivo con un valor largo y aleatorio. Los archivos `.env.*` no se versionan.
+
+| Variable | Descripción | development | qa |
+|---|---|---|---|
+| `PORT` | Puerto de AppCenar | 3000 | 3001 |
+| `SESSION_SECRET` | Secreto de la cookie de sesión | requerido | requerido |
+| `API_URL` | URL base de ApiCenar | http://localhost:4000 | http://localhost:4001 |
+
+Si falta alguna variable, la aplicación no arranca y muestra cuáles faltan.
+
+## Ejecución
+
+```bash
+npm run dev   # development con nodemon
+npm start     # development sin nodemon
+npm run qa    # qa
+```
+
+## Estructura
+
+`controllers/`, `routes/`, `services/` (cliente de ApiCenar), `middlewares/`, `validators/`, `views/` (`layouts/layout.hbs` es el layout base), `public/`, `config/env.js` (carga y valida el entorno).
 
 ## Aprobación requerida del revisor
 

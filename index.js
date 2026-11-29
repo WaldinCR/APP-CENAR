@@ -1,4 +1,4 @@
-require('dotenv').config();
+const env = require('./config/env');
 
 const express = require('express');
 const path = require('path');
@@ -36,28 +36,10 @@ const {
 
 const app = express();
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.port;
 
 const isProduction =
     process.env.NODE_ENV === 'production';
-
-const allowedEnvironments = [
-    'development',
-    'qa',
-    'test'
-];
-
-if (!allowedEnvironments.includes(process.env.NODE_ENV)) {
-    throw new Error(
-        'Este entorno requiere un almacenamiento persistente de sesiones.'
-    );
-}
-
-if (!process.env.SESSION_SECRET) {
-    throw new Error(
-        'SESSION_SECRET no está configurado.'
-    );
-}
 
 app.disable('x-powered-by');
 
@@ -73,7 +55,7 @@ app.use(helmet({
 
 app.engine('hbs', engine({
     extname: '.hbs',
-    defaultLayout: 'main',
+    defaultLayout: 'layout',
 
     layoutsDir: path.join(
         __dirname,
@@ -116,7 +98,7 @@ app.use('/bootstrap', express.static(
 app.use(session({
     name: 'appcenar.sid',
 
-    secret: process.env.SESSION_SECRET,
+    secret: env.sessionSecret,
 
     resave: false,
 
@@ -180,7 +162,7 @@ app.use(errorHandler);
 
 const server = app.listen(PORT, () => {
     console.log(
-        `AppCenar ejecutándose en http://localhost:${PORT}`
+        `AppCenar (${env.nodeEnv}) ejecutándose en http://localhost:${PORT}`
     );
 });
 
