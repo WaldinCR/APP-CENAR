@@ -55,6 +55,17 @@ if (!/^mongodb(\+srv)?:\/\//.test(mongodbUri)) {
     throw new Error('MONGODB_URI debe comenzar con mongodb:// o mongodb+srv://.');
 }
 
+const databaseName = mongodbUri
+    .replace(/^mongodb(\+srv)?:\/\//, '')
+    .split('/')[1]
+    ?.split('?')[0];
+
+if (!databaseName) {
+    throw new Error(
+        `MONGODB_URI debe incluir el nombre de la base de datos, por ejemplo mongodb://127.0.0.1:27017/appcenar_${nodeEnv === 'qa' ? 'qa' : 'dev'}.`
+    );
+}
+
 module.exports = Object.freeze({
     nodeEnv,
     port,
