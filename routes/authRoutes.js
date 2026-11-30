@@ -16,7 +16,9 @@ const {
 const {
     loginValidator,
     registerValidator,
-    registerCommerceValidator
+    registerCommerceValidator,
+    forgotPasswordValidator,
+    resetPasswordValidator
 } = require('../validators/authValidator');
 
 const router = express.Router();
@@ -90,6 +92,83 @@ router.post(
     registerLimiter,
     registerCommerceValidator,
     authController.postRegisterCommerce
+);
+
+router.get(
+    '/activate',
+    authController.activateAccount
+);
+
+const recoveryLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+
+    handler: (req, res) => {
+        return res.status(429).render('auth/forgot-password', {
+            layout: 'auth',
+            title: 'Recuperar contrasena',
+            error: 'Demasiadas solicitudes. Intente nuevamente mas tarde.'
+        });
+    }
+});
+
+router.get(
+    '/forgot-password',
+    requireGuest,
+    authController.getForgotPassword
+);
+
+router.post(
+    '/forgot-password',
+    requireGuest,
+    recoveryLimiter,
+    forgotPasswordValidator,
+    authController.postForgotPassword
+);
+
+router.get(
+    '/reset-password',
+    requireGuest,
+    authController.getResetPassword
+);
+
+router.post(
+    '/reset-password',
+    requireGuest,
+    recoveryLimiter,
+    resetPasswordValidator,
+    authController.postResetPassword
+);
+
+const activationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+
+    handler: (req, res) => {
+        return res.status(429).render('auth/resend-activation', {
+            layout: 'auth',
+            title: 'Reenviar activacion',
+            error: 'Demasiadas solicitudes. Intente nuevamente mas tarde.'
+        });
+    }
+});
+
+router.get(
+    '/resend-activation',
+    requireGuest,
+    authController.getResendActivation
+);
+
+router.post(
+    '/resend-activation',
+    requireGuest,
+    activationLimiter,
+    forgotPasswordValidator,
+    authController.postResendActivation
 );
 
 module.exports = router;

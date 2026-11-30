@@ -1,0 +1,70 @@
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <h3 class="fw-bold mb-3">
+                        Confirmar acción
+                    </h3>
+
+                    <p>
+                        ¿Está seguro de que desea
+                        {{actionLabel}} al administrador
+                        <strong>
+                            {{admin.firstName}}
+                            {{admin.lastName}}
+                        </strong>?
+                    </p>
+
+                    <form method="POST"
+                          action="/admin/administrators/{{admin.id}}/status">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <input type="hidden"
+                               name="isActive"
+                               value="{{statusValue}}">
+
+                        <div class="d-flex justify-content-center gap-3 mt-4">
+
+                            <a href="/admin/administrators"
+                               class="btn btn-outline-secondary">
+                                No, cancelar
+                            </a>
+
+                            {{#if newStatus}}
+
+                                <button type="submit"
+                                        class="btn btn-success">
+                                    Sí, activar
+                                </button>
+
+                            {{else}}
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Sí, inactivar
+                                </button>
+
+                            {{/if}}
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

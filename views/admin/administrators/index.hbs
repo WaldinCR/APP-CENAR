@@ -1,0 +1,148 @@
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold">
+                Administradores
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Total de registros: {{total}}
+            </p>
+        </div>
+
+        <a href="/admin/administrators/create"
+           class="btn btn-brand">
+            Crear administrador
+        </a>
+
+    </div>
+
+    {{> alerts}}
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            {{#if admins}}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Usuario</th>
+                                <th>Cédula</th>
+                                <th>Correo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {{#each admins}}
+
+                                <tr>
+
+                                    <td>{{firstName}}</td>
+                                    <td>{{lastName}}</td>
+                                    <td>{{userName}}</td>
+                                    <td>{{nationalId}}</td>
+                                    <td>{{email}}</td>
+
+                                    <td>
+
+                                        {{#if isActive}}
+                                            <span class="badge text-bg-success">
+                                                Activo
+                                            </span>
+                                        {{else}}
+                                            <span class="badge text-bg-danger">
+                                                Inactivo
+                                            </span>
+                                        {{/if}}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{#if canModify}}
+
+                                            <div class="d-flex gap-2">
+
+                                                <a href="/admin/administrators/{{id}}/edit"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    Editar
+                                                </a>
+
+                                                {{#if isActive}}
+
+                                                    <a href="/admin/administrators/{{id}}/status"
+                                                       class="btn btn-outline-danger btn-sm">
+                                                        Inactivar
+                                                    </a>
+
+                                                {{else}}
+
+                                                    <a href="/admin/administrators/{{id}}/status"
+                                                       class="btn btn-outline-success btn-sm">
+                                                        Activar
+                                                    </a>
+
+                                                {{/if}}
+
+                                            </div>
+
+                                        {{else}}
+
+                                            {{#if isDefault}}
+
+                                                <span class="text-secondary small">
+                                                    Predeterminado
+                                                </span>
+
+                                            {{else}}
+
+                                                <span class="text-secondary small">
+                                                    Usuario actual
+                                                </span>
+
+                                            {{/if}}
+
+                                        {{/if}}
+
+                                    </td>
+
+                                </tr>
+
+                            {{/each}}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {{else}}
+
+                <div class="text-center py-5">
+                    No hay administradores registrados.
+                </div>
+
+            {{/if}}
+
+        </div>
+
+    </div>
+
+    <a href="/admin"
+       class="btn btn-outline-secondary mt-4">
+        Volver
+    </a>
+
+</div>

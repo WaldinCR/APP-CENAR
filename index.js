@@ -1,3 +1,4 @@
+
 const env = require('./config/env');
 
 const {
@@ -34,7 +35,18 @@ const clientRoutes = require('./routes/clientRoutes');
 
 const upload = require('./middlewares/uploadMiddleware');
 
+const profileRoutes = require('./routes/profileRoutes');
+
+const adminUsersRoutes = require(
+    './routes/adminUsersRoutes'
+);
+
+const adminMaintenanceRoutes = require(
+    './routes/adminMaintenanceRoutes'
+);
+
 const {
+    refreshSession,
     requireGuest,
     requireRole
 } = require('./middlewares/authMiddleware');
@@ -130,6 +142,8 @@ app.use(session({
     }
 }));
 
+app.use(refreshSession);
+
 app.use((req, res, next) => {
     res.locals.currentUser =
         req.session.user || null;
@@ -181,10 +195,16 @@ app.post(
     upload.single('image')
 );
 
+app.post(
+    '/profile',
+    requireRole('client', 'delivery', 'commerce'),
+    upload.single('image')
+);
+
 app.use(csrfProtection);
 
 app.get('/', (req, res) => {
-    if (req.session.user && req.session.token) {
+    if (req.session.user?.id) {
         const home = getHomeByRole(
             req.session.user.role
         );
@@ -203,11 +223,18 @@ app.use('/admin/configuration', adminConfigurationRoutes);
 
 app.use('/admin/commerce-types', adminCommerceTypeRoutes);
 
+app.use('/admin/users', adminUsersRoutes);
+
+app.use('/admin/administrators', adminMaintenanceRoutes);
+
 app.use('/admin', adminDashboardRoutes);
 
 app.use('/commerce', commerceRoutes);
 
 app.use('/client', clientRoutes);
+
+app.use('/profile', profileRoutes);
+
 
 app.use(notFound);
 
