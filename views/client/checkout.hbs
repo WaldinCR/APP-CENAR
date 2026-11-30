@@ -1,0 +1,130 @@
+<div class="container py-4">
+
+    <h1 class="mb-4">
+        Confirmar pedido
+    </h1>
+
+    {{> alerts}}
+
+    <form action="/client/commerces/{{commerce.id}}/checkout"
+          method="POST">
+
+        <input type="hidden"
+               name="_csrf"
+               value="{{csrfToken}}">
+
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+
+                <h4 class="mb-3">Seleccione la dirección de entrega</h4>
+
+                {{#if addresses}}
+
+                    <div class="list-group shadow-sm">
+
+                        {{#each addresses}}
+
+                            <label class="list-group-item d-flex gap-3 py-3">
+
+                                <input class="form-check-input flex-shrink-0 mt-1"
+                                       type="radio"
+                                       name="addressId"
+                                       value="{{id}}"
+                                       {{#if checked}}checked{{/if}}
+                                       required>
+
+                                <span>
+                                    <span class="fw-semibold d-block">{{label}}</span>
+                                    <span class="text-secondary small">
+                                        {{street}}, {{sector}}, {{city}} · {{reference}}
+                                    </span>
+                                </span>
+
+                            </label>
+
+                        {{/each}}
+
+                    </div>
+
+                {{else}}
+
+                    <div class="card shadow-sm">
+                        <div class="card-body text-center py-5">
+                            <p class="text-secondary">
+                                No tiene direcciones registradas. Cree una para poder realizar el pedido.
+                            </p>
+
+                            <a href="/client/addresses/create"
+                               class="btn btn-brand">
+                                Crear dirección
+                            </a>
+                        </div>
+                    </div>
+
+                {{/if}}
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+
+                            <img src="{{commerce.logo}}"
+                                 alt="Logo de {{commerce.name}}"
+                                 class="commerce-type-icon">
+
+                            <h4 class="mb-0">{{commerce.name}}</h4>
+
+                        </div>
+
+                        <ul class="list-unstyled mb-3">
+                            {{#each cart.items}}
+                                <li class="d-flex justify-content-between small mb-1">
+                                    <span>{{name}}</span>
+                                    <span>{{price}}</span>
+                                </li>
+                            {{/each}}
+                        </ul>
+
+                        <dl class="row mb-0">
+                            <dt class="col-6">Subtotal</dt>
+                            <dd class="col-6 text-end">{{cart.subtotal}}</dd>
+
+                            <dt class="col-6">ITBIS ({{itbisPercentage}}%)</dt>
+                            <dd class="col-6 text-end">{{itbisAmount}}</dd>
+
+                            <dt class="col-6 fs-5">Total</dt>
+                            <dd class="col-6 text-end fs-5 fw-bold">{{total}}</dd>
+                        </dl>
+
+                        <div class="d-flex justify-content-between gap-2 mt-4">
+
+                            <a href="/client/commerces/{{commerce.id}}"
+                               class="btn btn-outline-brand">
+                                Volver
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-brand"
+                                    {{#unless addresses}}disabled{{/unless}}>
+                                Pedir
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>

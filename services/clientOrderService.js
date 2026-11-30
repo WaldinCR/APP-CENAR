@@ -1,6 +1,15 @@
 const mongoose = require('mongoose');
 
-const { Order } = require('../models');
+const {
+    Address,
+    Order,
+    Product,
+    ORDER_STATUS
+} = require('../models');
+
+const { getItbis } = require('./configurationService');
+
+const { roundMoney } = require('./cartService');
 
 const {
     formatMoney,
@@ -63,7 +72,80 @@ async function getOrderDetail(client, id) {
     };
 }
 
+function businessError(status, message) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
+
+async function createOrder(client, commerce, productIds, addressId) {
+    if (!productIds.length) {
+        throw businessError(400, 'Su pedido no tiene productos.');
+    }
+
+    const address = mongoose.isValidObjectId(addressId)
+        ? await Address.findOne({ _id: addressId, client: client._id }).lean()
+        : null;
+
+    if (!address) {
+        throw businessError(422, 'Seleccione una dirección de entrega válida.');
+    }
+
+    const products = await Product.find({
+        _id: { $in: productIds },
+        commerce: commerce._id,
+        isActive: true
+    }).lean();
+
+    if (products.length !== productIds.length) {
+        throw businessError(
+            409,
+            'Algunos productos ya no están disponibles. Revise su pedido.'
+        );
+    }
+
+    const { value: itbisPercentage } = await getItbis();
+
+    if (!Number.isFinite(itbisPercentage) || itbisPercentage < 0) {
+        throw new Error('La configuración de ITBIS no es válida.');
+    }
+
+    const subtotal = roundMoney(
+        products.reduce((sum, product) => sum + product.price, 0)
+    );
+
+    const itbisAmount = roundMoney(subtotal * itbisPercentage / 100);
+
+    const order = await Order.create({
+        client: client._id,
+        commerce: commerce._id,
+        address: address._id,
+        deliveryAddress: {
+            label: address.label,
+            street: address.street,
+            sector: address.sector,
+            city: address.city,
+            reference: address.reference
+        },
+        items: products.map(product => ({
+            product: product._id,
+            name: product.name,
+            image: product.image,
+            price: product.price,
+            quantity: 1
+        })),
+        subtotal,
+        itbisPercentage,
+        itbisAmount,
+        total: roundMoney(subtotal + itbisAmount),
+        status: ORDER_STATUS.PENDING
+    });
+
+    return String(order._id);
+}
+
 module.exports = {
     getOrders,
-    getOrderDetail
+    getOrderDetail,
+    createOrder
 };

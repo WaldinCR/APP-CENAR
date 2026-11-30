@@ -4,6 +4,10 @@ const clientHomeController = require(
     '../controllers/clientHomeController'
 );
 
+const clientCatalogController = require(
+    '../controllers/clientCatalogController'
+);
+
 const clientOrderController = require(
     '../controllers/clientOrderController'
 );
@@ -34,6 +38,12 @@ router.use(requireRole('client'), loadClient);
 
 router.get('/', clientHomeController.getHome);
 router.get('/commerces', clientHomeController.getCommerces);
+
+router.get('/commerces/:id', clientCatalogController.loadCommerce, clientCatalogController.getCatalog);
+router.post('/commerces/:id/cart/:productId', clientCatalogController.loadCommerce, clientCatalogController.postAddToCart);
+router.post('/commerces/:id/cart/:productId/delete', clientCatalogController.loadCommerce, clientCatalogController.postRemoveFromCart);
+router.get('/commerces/:id/checkout', clientCatalogController.loadCommerce, clientCatalogController.getCheckout);
+router.post('/commerces/:id/checkout', clientCatalogController.loadCommerce, clientCatalogController.postCheckout);
 
 router.get('/orders', clientOrderController.getOrders);
 router.get('/orders/:id', clientOrderController.getOrderDetail);

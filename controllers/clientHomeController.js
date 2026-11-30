@@ -8,7 +8,10 @@ async function getHome(req, res, next) {
 
         return res.render('client/home', {
             title: 'Inicio',
-            types
+            types,
+            success: req.query.ordered === '1'
+                ? 'Su pedido se realizó correctamente. Puede verlo en Mis pedidos.'
+                : null
         });
 
     } catch (error) {
