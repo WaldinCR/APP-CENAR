@@ -1,5 +1,17 @@
 const favoriteService = require('../services/favoriteService');
 
+const RETURN_PATH = /^\/client\/commerces(\/[a-f0-9]{24})?(\?[\w=&%.+-]*)?$/;
+
+function redirectAfterChange(req, res, status) {
+    const { returnTo } = req.body;
+
+    if (typeof returnTo === 'string' && RETURN_PATH.test(returnTo)) {
+        return res.redirect(returnTo);
+    }
+
+    return res.redirect(`/client/favorites?status=${status}`);
+}
+
 const SUCCESS_MESSAGES = {
     added: 'El comercio se agregó a sus favoritos.',
     removed: 'El comercio se quitó de sus favoritos.'
@@ -31,7 +43,7 @@ async function postAddFavorite(req, res, next) {
             return next();
         }
 
-        return res.redirect('/client/favorites?status=added');
+        return redirectAfterChange(req, res, 'added');
 
     } catch (error) {
         return next(error);
@@ -49,7 +61,7 @@ async function postRemoveFavorite(req, res, next) {
             return next();
         }
 
-        return res.redirect('/client/favorites?status=removed');
+        return redirectAfterChange(req, res, 'removed');
 
     } catch (error) {
         return next(error);

@@ -1,5 +1,9 @@
 const express = require('express');
 
+const clientHomeController = require(
+    '../controllers/clientHomeController'
+);
+
 const clientOrderController = require(
     '../controllers/clientOrderController'
 );
@@ -27,6 +31,9 @@ const {
 const router = express.Router();
 
 router.use(requireRole('client'), loadClient);
+
+router.get('/', clientHomeController.getHome);
+router.get('/commerces', clientHomeController.getCommerces);
 
 router.get('/orders', clientOrderController.getOrders);
 router.get('/orders/:id', clientOrderController.getOrderDetail);
