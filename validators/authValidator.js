@@ -1,3 +1,4 @@
+
 const { body } = require('express-validator');
 
 const loginValidator = [
@@ -74,8 +75,18 @@ const registerValidator = [
     body('password')
         .isString()
         .bail()
-        .isLength({ min: 8, max: 128 })
-        .withMessage('La contraseña debe tener entre 8 y 128 caracteres.'),
+        .isLength({ min: 8, max: 72 })
+        .withMessage('La contrasena debe tener entre 8 y 72 caracteres.')
+        .bail()
+        .custom(value => {
+            if (Buffer.byteLength(value, 'utf8') > 72) {
+                throw new Error(
+                    'La contrasena no puede superar 72 bytes.'
+                );
+            }
+
+            return true;
+        }),
 
     body('confirmPassword')
         .isString()
@@ -152,8 +163,18 @@ const registerCommerceValidator = [
     body('password')
         .isString()
         .bail()
-        .isLength({ min: 8, max: 128 })
-        .withMessage('La contraseña debe tener entre 8 y 128 caracteres.'),
+        .isLength({ min: 8, max: 72 })
+        .withMessage('La contrasena debe tener entre 8 y 72 caracteres.')
+        .bail()
+        .custom(value => {
+            if (Buffer.byteLength(value, 'utf8') > 72) {
+                throw new Error(
+                    'La contrasena no puede superar 72 bytes.'
+                );
+            }
+
+            return true;
+        }),
 
     body('confirmPassword')
         .isString()
@@ -179,8 +200,62 @@ const registerCommerceValidator = [
         })
 ];
 
+const forgotPasswordValidator = [
+    body('identifier')
+        .isString()
+        .bail()
+        .trim()
+        .notEmpty()
+        .withMessage('Ingrese su correo o nombre de usuario.')
+        .bail()
+        .isLength({ max: 254 })
+        .withMessage('El identificador es demasiado largo.')
+];
+
+const resetPasswordValidator = [
+    body('token')
+        .isString()
+        .bail()
+        .matches(/^[a-f0-9]{64}$/)
+        .withMessage('El token no es valido.'),
+
+    body('password')
+        .isString()
+        .bail()
+        .isLength({ min: 8, max: 72 })
+        .withMessage('La contrasena debe tener entre 8 y 72 caracteres.')
+        .bail()
+        .custom(value => {
+            if (Buffer.byteLength(value, 'utf8') > 72) {
+                throw new Error(
+                    'La contrasena no puede superar 72 bytes.'
+                );
+            }
+
+            return true;
+        }),
+
+    body('confirmPassword')
+        .isString()
+        .bail()
+        .notEmpty()
+        .withMessage('Debe confirmar la contrasena.')
+        .bail()
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error(
+                    'Las contrasenas no coinciden.'
+                );
+            }
+
+            return true;
+        })
+];
+
 module.exports = {
     loginValidator,
     registerValidator,
-    registerCommerceValidator
+    registerCommerceValidator,
+    forgotPasswordValidator,
+    resetPasswordValidator
 };

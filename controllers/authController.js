@@ -1,3 +1,4 @@
+
 const {
     validationResult
 } = require('express-validator');
@@ -16,12 +17,24 @@ const {
 } = require('../utils/sessionUtils');
 
 function getLogin(req, res) {
+    let success = null;
+
+    if (req.query.registered === '1') {
+        success = 'Registro completado. Revise su correo para activar su cuenta.';
+    }
+
+    if (req.query.activated === '1') {
+        success = 'Su cuenta fue activada correctamente. Ya puede iniciar sesion.';
+    }
+
+    if (req.query.reset === '1') {
+        success = 'Su contrasena fue actualizada correctamente.';
+    }
+
     return res.render('auth/login', {
         layout: 'auth',
         title: 'Iniciar sesion',
-        success: req.query.registered === '1'
-            ? 'Registro completado. Revise su correo para activar su cuenta.'
-            : null
+        success
     });
 }
 
@@ -35,8 +48,11 @@ async function postLogin(req, res, next) {
     if (!errors.isEmpty()) {
         return res.status(422).render('auth/login', {
             layout: 'auth',
-            title: 'Iniciar sesión',
-            errors: errors.array(),
+            title: 'Iniciar sesion',
+            errors: errors.array().map(({ msg, path }) => ({
+                msg,
+                path
+            })),
             email
         });
     }
@@ -47,22 +63,15 @@ async function postLogin(req, res, next) {
             password: req.body.password
         });
 
-        const role = normalizeRole(
-            result?.user?.role
-        );
+        const role = normalizeRole(result.user.role);
 
         const home = getHomeByRole(role);
 
-        if (
-            !result?.user?.id ||
-            typeof result.token !== 'string' ||
-            !result.token ||
-            !home
-        ) {
-            return res.status(502).render('auth/login', {
+        if (!home) {
+            return res.status(403).render('auth/login', {
                 layout: 'auth',
-                title: 'Iniciar sesión',
-                error: 'Respuesta de autenticación no válida.',
+                title: 'Iniciar sesion',
+                error: 'El usuario no tiene un rol valido.',
                 email
             });
         }
@@ -75,31 +84,17 @@ async function postLogin(req, res, next) {
             email: result.user.email,
             role
         };
-
-        req.session.token = result.token;
-
+        req.session.passwordVersion = result.passwordVersion;
         await saveSession(req);
 
         return res.redirect(home);
 
     } catch (error) {
-        const status = error.status ||
-            error.response?.status;
-
-        if ([400, 401, 403].includes(status)) {
-            return res.status(401).render('auth/login', {
+        if ([400, 401, 403].includes(error.status)) {
+            return res.status(error.status).render('auth/login', {
                 layout: 'auth',
-                title: 'Iniciar sesión',
-                error: 'No se pudo iniciar sesión. Verifique sus credenciales y el estado de su cuenta.',
-                email
-            });
-        }
-
-        if (status === 503) {
-            return res.status(503).render('auth/login', {
-                layout: 'auth',
-                title: 'Iniciar sesión',
-                error: 'El servicio de autenticación no está disponible.',
+                title: 'Iniciar sesion',
+                error: error.message,
                 email
             });
         }
@@ -170,9 +165,7 @@ async function postRegister(req, res, next) {
                 {
                     layout: 'auth',
                     title: 'Crear cuenta',
-                    error: error.status === 503
-                        ? 'El servicio de registro no esta disponible.'
-                        : 'No se pudo completar el registro. Verifique los datos ingresados.',
+                    error: error.message,
                     form
                 }
             );
@@ -260,10 +253,200 @@ async function postRegisterCommerce(req, res, next) {
         if ([400, 404, 409, 422, 503].includes(error.status)) {
             return await renderCommerceRegister(res, {
                 status: error.status,
-                error: error.status === 503
-                    ? 'El servicio de registro no esta disponible.'
-                    : 'No se pudo registrar el comercio. Verifique los datos.',
+                error: error.message,
                 form
+            });
+        }
+
+        return next(error);
+    }
+}
+
+async function activateAccount(req, res, next) {
+    try {
+        await authService.activateAccount(
+            req.query.token
+        );
+
+        return res.redirect(
+            '/auth/login?activated=1'
+        );
+
+    } catch (error) {
+        if (error.status === 400) {
+            return res.status(400).render('auth/login', {
+                layout: 'auth',
+                title: 'Activacion de cuenta',
+                error: error.message
+            });
+        }
+
+        return next(error);
+    }
+}
+
+function getForgotPassword(req, res) {
+    return res.render('auth/forgot-password', {
+        layout: 'auth',
+        title: 'Recuperar contrasena'
+    });
+}
+
+async function postForgotPassword(req, res, next) {
+    const errors = validationResult(req);
+
+    const identifier = typeof req.body.identifier === 'string'
+        ? req.body.identifier
+        : '';
+
+    if (!errors.isEmpty()) {
+        return res.status(422).render('auth/forgot-password', {
+            layout: 'auth',
+            title: 'Recuperar contrasena',
+            errors: errors.array().map(({ msg, path }) => ({
+                msg,
+                path
+            })),
+            identifier
+        });
+    }
+
+    try {
+        await authService.forgotPassword(identifier);
+
+        return res.render('auth/forgot-password', {
+            layout: 'auth',
+            title: 'Recuperar contrasena',
+            success: 'Si existe una cuenta asociada, recibira un correo con las instrucciones.'
+        });
+
+    } catch (error) {
+        if (error.status === 503) {
+            return res.status(503).render('auth/forgot-password', {
+                layout: 'auth',
+                title: 'Recuperar contrasena',
+                error: 'El servicio de correo no esta disponible.'
+            });
+        }
+
+        return next(error);
+    }
+}
+
+async function getResetPassword(req, res, next) {
+    try {
+        const token = req.query.token;
+
+        const valid = await authService.isResetTokenValid(token);
+
+        return res.status(valid ? 200 : 400)
+            .render('auth/reset-password', {
+                layout: 'auth',
+                title: 'Restablecer contrasena',
+                token: valid ? token : null,
+                invalidToken: !valid,
+                error: valid
+                    ? null
+                    : 'El enlace es invalido, ha expirado o ya fue utilizado.'
+            });
+
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function postResetPassword(req, res, next) {
+    const errors = validationResult(req);
+
+    const { token, password, confirmPassword } = req.body;
+
+    try {
+        const valid = await authService.isResetTokenValid(token);
+
+        if (!valid) {
+            return res.status(400).render('auth/reset-password', {
+                layout: 'auth',
+                title: 'Restablecer contrasena',
+                invalidToken: true,
+                error: 'El enlace es invalido, ha expirado o ya fue utilizado.'
+            });
+        }
+
+        if (!errors.isEmpty()) {
+            return res.status(422).render('auth/reset-password', {
+                layout: 'auth',
+                title: 'Restablecer contrasena',
+                errors: errors.array().map(({ msg, path }) => ({
+                    msg,
+                    path
+                })),
+                token
+            });
+        }
+
+        await authService.resetPassword(
+            token,
+            password,
+            confirmPassword
+        );
+
+        return res.redirect('/auth/login?reset=1');
+
+    } catch (error) {
+        if (error.status === 400) {
+            return res.status(400).render('auth/reset-password', {
+                layout: 'auth',
+                title: 'Restablecer contrasena',
+                invalidToken: true,
+                error: error.message
+            });
+        }
+
+        return next(error);
+    }
+}
+
+function getResendActivation(req, res) {
+    return res.render('auth/resend-activation', {
+        layout: 'auth',
+        title: 'Reenviar activacion'
+    });
+}
+
+async function postResendActivation(req, res, next) {
+    const errors = validationResult(req);
+
+    const identifier = typeof req.body.identifier === 'string'
+        ? req.body.identifier
+        : '';
+
+    if (!errors.isEmpty()) {
+        return res.status(422).render('auth/resend-activation', {
+            layout: 'auth',
+            title: 'Reenviar activacion',
+            identifier,
+            errors: errors.array().map(({ msg, path }) => ({
+                msg,
+                path
+            }))
+        });
+    }
+
+    try {
+        await authService.resendActivation(identifier);
+
+        return res.render('auth/resend-activation', {
+            layout: 'auth',
+            title: 'Reenviar activacion',
+            success: 'Si su cuenta esta pendiente de activacion, recibira un nuevo enlace.'
+        });
+
+    } catch (error) {
+        if (error.status === 503) {
+            return res.status(503).render('auth/resend-activation', {
+                layout: 'auth',
+                title: 'Reenviar activacion',
+                error: 'El servicio de correo no esta disponible.'
             });
         }
 
@@ -278,5 +461,12 @@ module.exports = {
     getRegister,
     postRegister,
     getRegisterCommerce,
-    postRegisterCommerce
+    postRegisterCommerce,
+    activateAccount,
+    getForgotPassword,
+    postForgotPassword,
+    getResetPassword,
+    postResetPassword,
+    getResendActivation,
+    postResendActivation
 };

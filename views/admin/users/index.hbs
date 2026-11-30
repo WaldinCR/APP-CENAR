@@ -1,0 +1,208 @@
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h1 class="fw-bold">
+                {{title}}
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Total de registros: {{total}}
+            </p>
+
+        </div>
+
+        <a href="/admin"
+           class="btn btn-outline-secondary">
+
+            Volver
+
+        </a>
+
+    </div>
+
+    {{> alerts}}
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            {{#if items}}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                {{#if isCommerce}}
+
+                                    <th>Logo</th>
+                                    <th>Comercio</th>
+
+                                {{else}}
+
+                                    <th>Nombre</th>
+                                    <th>Apellido</th>
+
+                                {{/if}}
+
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+
+                                {{#if isCommerce}}
+
+                                    <th>Apertura</th>
+                                    <th>Cierre</th>
+
+                                {{/if}}
+
+                                <th>{{orderLabel}}</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {{#each items}}
+
+                                <tr>
+
+                                    {{#if ../isCommerce}}
+
+                                        <td>
+
+                                            {{#if logo}}
+
+                                                <img src="{{logo}}"
+                                                     alt="Logo del comercio"
+                                                     width="55"
+                                                     height="55"
+                                                     class="rounded object-fit-cover border">
+
+                                            {{else}}
+
+                                                <span class="text-secondary">
+                                                    Sin logo
+                                                </span>
+
+                                            {{/if}}
+
+                                        </td>
+
+                                        <td>{{name}}</td>
+
+                                    {{else}}
+
+                                        <td>{{firstName}}</td>
+                                        <td>{{lastName}}</td>
+
+                                    {{/if}}
+
+                                    <td>{{phone}}</td>
+                                    <td>{{email}}</td>
+
+                                    {{#if ../isCommerce}}
+
+                                        <td>{{openingTime}}</td>
+                                        <td>{{closingTime}}</td>
+
+                                    {{/if}}
+
+                                    <td>{{orderCount}}</td>
+
+                                    <td>
+
+                                        {{#if isActive}}
+
+                                            <span class="badge text-bg-success">
+                                                Activo
+                                            </span>
+
+                                        {{else}}
+
+                                            <span class="badge text-bg-danger">
+                                                Inactivo
+                                            </span>
+
+                                        {{/if}}
+
+                                    </td>
+
+                                    <td>
+
+                                        <form method="POST"
+                                              action="/admin/users/{{../type}}/{{id}}/status">
+
+                                            <input type="hidden"
+                                                   name="_csrf"
+                                                   value="{{../csrfToken}}">
+
+                                            {{#if isActive}}
+
+                                                <input type="hidden"
+                                                       name="isActive"
+                                                       value="false">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm">
+
+                                                    Inactivar
+
+                                                </button>
+
+                                            {{else}}
+
+                                                <input type="hidden"
+                                                       name="isActive"
+                                                       value="true">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-success btn-sm">
+
+                                                    Activar
+
+                                                </button>
+
+                                            {{/if}}
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {{/each}}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {{else}}
+
+                <div class="text-center py-5">
+
+                    <h5>No hay registros disponibles</h5>
+
+                    <p class="text-secondary mb-0">
+                        Los usuarios registrados aparecerán aquí.
+                    </p>
+
+                </div>
+
+            {{/if}}
+
+        </div>
+
+    </div>
+
+</div>  

@@ -1,0 +1,227 @@
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+
+                <h1 class="fw-bold">
+                    Mi perfil
+                </h1>
+
+                <p class="text-secondary">
+                    Administra la información de tu cuenta.
+                </p>
+
+            </div>
+
+            {{> alerts}}
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <form action="/profile"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <div class="text-center mb-4">
+
+                            {{#if form.image}}
+
+                                <img src="{{form.image}}"
+                                     alt="Imagen de perfil"
+                                     width="120"
+                                     height="120"
+                                     class="rounded-circle object-fit-cover border">
+
+                            {{else}}
+
+                                <div class="text-secondary">
+                                    Sin imagen de perfil
+                                </div>
+
+                            {{/if}}
+
+                            {{#if isCommerce}}
+
+                                <h5 class="mt-3">
+                                    {{form.name}}
+                                </h5>
+
+                            {{/if}}
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            {{#unless isCommerce}}
+
+                                <div class="col-md-6">
+
+                                    <label for="firstName"
+                                           class="form-label">
+                                        Nombre
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="firstName"
+                                           name="firstName"
+                                           value="{{form.firstName}}"
+                                           maxlength="80"
+                                           required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label for="lastName"
+                                           class="form-label">
+                                        Apellido
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="lastName"
+                                           name="lastName"
+                                           value="{{form.lastName}}"
+                                           maxlength="80"
+                                           required>
+
+                                </div>
+
+                            {{/unless}}
+
+                            <div class="col-md-6">
+
+                                <label for="phone"
+                                       class="form-label">
+                                    Teléfono
+                                </label>
+
+                                <input type="tel"
+                                       class="form-control"
+                                       id="phone"
+                                       name="phone"
+                                       value="{{form.phone}}"
+                                       maxlength="20"
+                                       required>
+
+                            </div>
+
+                            {{#if isCommerce}}
+
+                                <div class="col-md-6">
+
+                                    <label for="email"
+                                           class="form-label">
+                                        Correo electrónico
+                                    </label>
+
+                                    <input type="email"
+                                           class="form-control"
+                                           id="email"
+                                           name="email"
+                                           value="{{form.email}}"
+                                           maxlength="254"
+                                           required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label for="openingTime"
+                                           class="form-label">
+                                        Hora de apertura
+                                    </label>
+
+                                    <input type="time"
+                                           class="form-control"
+                                           id="openingTime"
+                                           name="openingTime"
+                                           value="{{form.openingTime}}"
+                                           required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label for="closingTime"
+                                           class="form-label">
+                                        Hora de cierre
+                                    </label>
+
+                                    <input type="time"
+                                           class="form-control"
+                                           id="closingTime"
+                                           name="closingTime"
+                                           value="{{form.closingTime}}"
+                                           required>
+
+                                </div>
+
+                            {{/if}}
+
+                            <div class="col-12">
+
+                                <label for="image"
+                                       class="form-label">
+
+                                    {{#if isCommerce}}
+                                        Logo del comercio
+                                    {{else}}
+                                        Foto de perfil
+                                    {{/if}}
+
+                                </label>
+
+                                <input type="file"
+                                       class="form-control"
+                                       id="image"
+                                       name="image"
+                                       accept="image/jpeg,image/png,image/webp">
+
+                                <div class="form-text">
+                                    Opcional. JPG, PNG o WEBP.
+                                    Máximo 5 MB.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a href="{{home}}"
+                               class="btn btn-outline-secondary">
+
+                                Volver
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-brand">
+
+                                Guardar cambios
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -7,8 +7,10 @@
     "start": "cross-env NODE_ENV=development node index.js",
     "dev": "cross-env NODE_ENV=development nodemon index.js",
     "qa": "cross-env NODE_ENV=qa node index.js",
+    "seed:dev": "cross-env NODE_ENV=development node seeds/initialSeed.js",
+    "seed:qa": "cross-env NODE_ENV=qa node seeds/initialSeed.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-  },
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WaldinCR/APP-CENAR.git"
@@ -22,6 +24,7 @@
   },
   "homepage": "https://github.com/WaldinCR/APP-CENAR#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "bootstrap": "^5.3.9",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
@@ -32,7 +35,8 @@
     "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "mongoose": "^9.13.1",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
