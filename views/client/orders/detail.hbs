@@ -1,0 +1,85 @@
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+                        <div>
+                            <h2 class="mb-1">{{order.commerceName}}</h2>
+
+                            <p class="text-secondary mb-0">
+                                {{order.createdAt}}
+                            </p>
+                        </div>
+
+                        <span class="badge fs-6 {{order.statusBadge}}">
+                            {{order.statusLabel}}
+                        </span>
+
+                    </div>
+
+                    <ul class="list-group list-group-flush mb-4">
+
+                        {{#each order.items}}
+
+                            <li class="list-group-item d-flex align-items-center gap-3 px-0">
+
+                                <img src="{{image}}"
+                                     alt="{{name}}"
+                                     class="product-image">
+
+                                <div class="flex-grow-1">
+                                    <p class="fw-semibold mb-0">{{name}}</p>
+
+                                    <span class="text-secondary small">
+                                        Cantidad: {{quantity}}
+                                    </span>
+                                </div>
+
+                                <span class="fw-semibold">{{price}}</span>
+
+                            </li>
+
+                        {{/each}}
+
+                    </ul>
+
+                    <dl class="row mb-0">
+                        <dt class="col-6">Subtotal</dt>
+                        <dd class="col-6 text-end">{{order.subtotal}}</dd>
+
+                        <dt class="col-6">ITBIS ({{order.itbisPercentage}}%)</dt>
+                        <dd class="col-6 text-end">{{order.itbisAmount}}</dd>
+
+                        <dt class="col-6 fs-5">Total</dt>
+                        <dd class="col-6 text-end fs-5 fw-bold">{{order.total}}</dd>
+                    </dl>
+
+                    {{#with order.deliveryAddress}}
+                        <p class="text-secondary mt-3 mb-0">
+                            Entregar en: {{label}} — {{street}}, {{sector}}, {{city}}
+                        </p>
+                    {{/with}}
+
+                    <div class="mt-4">
+                        <a href="/client/orders"
+                           class="btn btn-outline-brand">
+                            Volver
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

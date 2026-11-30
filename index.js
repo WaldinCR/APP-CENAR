@@ -30,6 +30,8 @@ const adminCommerceTypeRoutes = require(
 
 const commerceRoutes = require('./routes/commerceRoutes');
 
+const clientRoutes = require('./routes/clientRoutes');
+
 const upload = require('./middlewares/uploadMiddleware');
 
 const {
@@ -138,6 +140,9 @@ app.use((req, res, next) => {
     res.locals.isCommerce =
         req.session.user?.role === 'commerce';
 
+    res.locals.isClient =
+        req.session.user?.role === 'client';
+
     res.locals.currentYear =
         new Date().getFullYear();
 
@@ -201,6 +206,8 @@ app.use('/admin/commerce-types', adminCommerceTypeRoutes);
 app.use('/admin', adminDashboardRoutes);
 
 app.use('/commerce', commerceRoutes);
+
+app.use('/client', clientRoutes);
 
 app.use(notFound);
 

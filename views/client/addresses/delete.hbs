@@ -1,0 +1,51 @@
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <h4 class="mb-3">
+                        ¿Está seguro que desea eliminar esta dirección?
+                    </h4>
+
+                    <p class="fw-semibold mb-1">
+                        {{address.label}}
+                    </p>
+
+                    <p class="text-secondary mb-0">
+                        {{address.street}}, {{address.sector}}, {{address.city}}
+                    </p>
+
+                    <form action="/client/addresses/{{address.id}}/delete"
+                          method="POST"
+                          class="d-flex justify-content-center gap-2 mt-4">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <a href="/client/addresses"
+                           class="btn btn-outline-brand">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Aceptar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

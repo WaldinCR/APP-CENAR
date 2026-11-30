@@ -1,0 +1,78 @@
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="mb-2">
+                Mis direcciones
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Direcciones de entrega para sus pedidos
+            </p>
+        </div>
+
+        <a href="/client/addresses/create"
+           class="btn btn-brand">
+            Crear dirección
+        </a>
+
+    </div>
+
+    {{> alerts}}
+
+    {{#if addresses}}
+
+        <div class="row g-3">
+
+            {{#each addresses}}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="mb-2">{{label}}</h5>
+
+                            <p class="text-secondary mb-1">
+                                {{street}}, {{sector}}, {{city}}
+                            </p>
+
+                            <p class="text-secondary small flex-grow-1">
+                                Referencia: {{reference}}
+                            </p>
+
+                            <div class="d-flex gap-2">
+                                <a href="/client/addresses/{{id}}/edit"
+                                   class="btn btn-outline-brand btn-sm">
+                                    Editar
+                                </a>
+
+                                <a href="/client/addresses/{{id}}/delete"
+                                   class="btn btn-outline-danger btn-sm">
+                                    Eliminar
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {{/each}}
+
+        </div>
+
+    {{else}}
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                No ha creado direcciones.
+            </div>
+        </div>
+
+    {{/if}}
+
+</div>
