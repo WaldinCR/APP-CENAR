@@ -1,0 +1,46 @@
+const express = require('express');
+
+const clientOrderController = require(
+    '../controllers/clientOrderController'
+);
+
+const clientAddressController = require(
+    '../controllers/clientAddressController'
+);
+
+const clientFavoriteController = require(
+    '../controllers/clientFavoriteController'
+);
+
+const {
+    requireRole
+} = require('../middlewares/authMiddleware');
+
+const {
+    loadClient
+} = require('../middlewares/clientMiddleware');
+
+const {
+    addressValidator
+} = require('../validators/clientValidator');
+
+const router = express.Router();
+
+router.use(requireRole('client'), loadClient);
+
+router.get('/orders', clientOrderController.getOrders);
+router.get('/orders/:id', clientOrderController.getOrderDetail);
+
+router.get('/addresses', clientAddressController.getAddresses);
+router.get('/addresses/create', clientAddressController.getCreateAddress);
+router.post('/addresses/create', addressValidator, clientAddressController.postCreateAddress);
+router.get('/addresses/:id/edit', clientAddressController.getEditAddress);
+router.post('/addresses/:id/edit', addressValidator, clientAddressController.postEditAddress);
+router.get('/addresses/:id/delete', clientAddressController.getDeleteAddress);
+router.post('/addresses/:id/delete', clientAddressController.postDeleteAddress);
+
+router.get('/favorites', clientFavoriteController.getFavorites);
+router.post('/favorites/:commerceId', clientFavoriteController.postAddFavorite);
+router.post('/favorites/:commerceId/delete', clientFavoriteController.postRemoveFavorite);
+
+module.exports = router;

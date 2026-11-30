@@ -73,6 +73,31 @@
 
                     {{/if}}
 
+                    {{#if isClient}}
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="/client/orders">
+                                Mis pedidos
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="/client/addresses">
+                                Mis direcciones
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="/client/favorites">
+                                Mis favoritos
+                            </a>
+                        </li>
+
+                    {{/if}}
+
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">

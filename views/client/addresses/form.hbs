@@ -1,0 +1,121 @@
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-10 col-lg-7">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">
+                        {{title}}
+                    </h2>
+
+                    {{> alerts}}
+
+                    <form action="{{action}}"
+                          method="POST">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="{{csrfToken}}">
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <label for="label" class="form-label">
+                                    Nombre de la dirección
+                                </label>
+
+                                <input type="text"
+                                       id="label"
+                                       name="label"
+                                       class="form-control"
+                                       value="{{form.label}}"
+                                       placeholder="Casa, Trabajo..."
+                                       maxlength="60"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="street" class="form-label">
+                                    Calle
+                                </label>
+
+                                <input type="text"
+                                       id="street"
+                                       name="street"
+                                       class="form-control"
+                                       value="{{form.street}}"
+                                       maxlength="150"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="sector" class="form-label">
+                                    Sector
+                                </label>
+
+                                <input type="text"
+                                       id="sector"
+                                       name="sector"
+                                       class="form-control"
+                                       value="{{form.sector}}"
+                                       maxlength="100"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">
+                                    Ciudad
+                                </label>
+
+                                <input type="text"
+                                       id="city"
+                                       name="city"
+                                       class="form-control"
+                                       value="{{form.city}}"
+                                       maxlength="100"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="reference" class="form-label">
+                                    Referencia
+                                </label>
+
+                                <input type="text"
+                                       id="reference"
+                                       name="reference"
+                                       class="form-control"
+                                       value="{{form.reference}}"
+                                       maxlength="250"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-2 mt-4">
+                            <a href="/client/addresses"
+                               class="btn btn-outline-brand">
+                                Volver
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-brand">
+                                {{#if isEdit}}Guardar{{else}}Crear{{/if}}
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
