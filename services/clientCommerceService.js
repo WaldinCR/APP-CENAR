@@ -1,12 +1,16 @@
 const mongoose = require('mongoose');
 
 const {
+    Category,
     Commerce,
     CommerceType,
     Favorite,
+    Product,
     User,
     ROLES
 } = require('../models');
+
+const { formatMoney } = require('../utils/formatters');
 
 const MAX_SEARCH_LENGTH = 80;
 
@@ -120,7 +124,33 @@ async function getActiveCommerce(id) {
     return active ? commerce : null;
 }
 
+async function getCatalog(commerce) {
+    const [categories, products] = await Promise.all([
+        Category.find({ commerce: commerce._id }).sort({ name: 1 }).lean(),
+        Product.find({ commerce: commerce._id, isActive: true })
+            .sort({ name: 1 })
+            .lean()
+    ]);
+
+    return categories
+        .map(category => ({
+            id: String(category._id),
+            name: category.name,
+            products: products
+                .filter(product => String(product.category) === String(category._id))
+                .map(product => ({
+                    id: String(product._id),
+                    name: product.name,
+                    description: product.description,
+                    image: product.image,
+                    price: formatMoney(product.price)
+                }))
+        }))
+        .filter(category => category.products.length);
+}
+
 module.exports = {
+    getCatalog,
     getCommerceTypes,
     getCommerceType,
     getCommerces,
