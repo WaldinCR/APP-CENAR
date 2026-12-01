@@ -33,6 +33,8 @@ const commerceRoutes = require('./routes/commerceRoutes');
 
 const clientRoutes = require('./routes/clientRoutes');
 
+const deliveryRoutes = require('./routes/deliveryRoutes');
+
 const upload = require('./middlewares/uploadMiddleware');
 
 const profileRoutes = require('./routes/profileRoutes');
@@ -232,6 +234,8 @@ app.use('/admin', adminDashboardRoutes);
 app.use('/commerce', commerceRoutes);
 
 app.use('/client', clientRoutes);
+
+app.use('/delivery', deliveryRoutes);
 
 app.use('/profile', profileRoutes);
 
