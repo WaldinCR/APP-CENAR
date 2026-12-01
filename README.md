@@ -6,7 +6,6 @@ Aplicación web MVC (Express + Handlebars + Bootstrap + Mongoose) para pedidos a
 
 - Node.js 20 o superior
 - MongoDB ejecutándose en la URL configurada en `MONGODB_URI`
-- ApiCenar ejecutándose en la URL configurada en `API_URL`
 
 ## Instalación
 
@@ -16,14 +15,14 @@ cp .env.development.example .env.development
 cp .env.qa.example .env.qa
 ```
 
-Complete `SESSION_SECRET` en cada archivo con un valor largo y aleatorio. Los archivos `.env.*` no se versionan.
+Complete `SESSION_SECRET` en cada archivo con un valor largo y aleatorio, y `SEED_ADMIN_PASSWORD` con la contraseña del administrador por defecto (mínimo 8 caracteres). Los archivos `.env.*` no se versionan.
 
 | Variable | Descripción | development | qa |
 |---|---|---|---|
 | `PORT` | Puerto de AppCenar | 3000 | 3001 |
 | `SESSION_SECRET` | Secreto de la cookie de sesión | requerido | requerido |
-| `API_URL` | URL base de ApiCenar | http://localhost:4000 | http://localhost:4001 |
 | `MONGODB_URI` | Conexión a MongoDB; cada entorno usa su propia base | mongodb://127.0.0.1:27017/appcenar_dev | mongodb://127.0.0.1:27017/appcenar_qa |
+| `SEED_ADMIN_PASSWORD` | Contraseña del admin creado por `npm run seed:dev` / `npm run seed:qa` | requerido para el seed | requerido para el seed |
 
 Si falta alguna variable o no se puede conectar a MongoDB, la aplicación no arranca y muestra el motivo.
 
@@ -37,7 +36,7 @@ npm run qa    # qa
 
 ## Estructura
 
-`controllers/`, `routes/`, `services/` (cliente de ApiCenar), `middlewares/`, `validators/`, `views/` (`layouts/layout.hbs` es el layout base), `public/`, `config/env.js` (carga y valida el entorno), `config/db.js` (conexión a MongoDB).
+`controllers/`, `routes/`, `services/` (lógica de negocio con Mongoose), `middlewares/`, `validators/`, `views/` (`layouts/layout.hbs` es el layout base), `public/`, `config/env.js` (carga y valida el entorno), `config/db.js` (conexión a MongoDB).
 
 ## Aprobación requerida del revisor
 
