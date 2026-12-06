@@ -39,6 +39,8 @@ const deliveryRoutes = require('./routes/deliveryRoutes');
 
 const upload = require('./middlewares/uploadMiddleware');
 
+const { serveUpload } = require('./utils/fileStorage');
+
 const profileRoutes = require('./routes/profileRoutes');
 
 const adminUsersRoutes = require(
@@ -127,6 +129,8 @@ app.use(express.json({
 app.use(express.static(
     path.join(__dirname, 'public')
 ));
+
+app.use('/uploads', serveUpload);
 
 app.use('/bootstrap', express.static(
     path.join(
