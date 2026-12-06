@@ -7,7 +7,8 @@
     {{> alerts}}
 
     <form action="/client/commerces/{{commerce.id}}/checkout"
-          method="POST">
+          method="POST"
+          data-checkout-form>
 
         <input type="hidden"
                name="_csrf"
@@ -111,7 +112,8 @@
 
                             <button type="submit"
                                     class="btn btn-brand"
-                                    {{#unless addresses}}disabled{{/unless}}>
+                                    data-checkout-submit
+                                    {{#unless hasSelectedAddress}}disabled{{/unless}}>
                                 Pedir
                             </button>
 
@@ -128,3 +130,4 @@
     </form>
 
 </div>
+<script src="/js/checkout.js"></script>
