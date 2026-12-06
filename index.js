@@ -57,6 +57,10 @@ const {
     requireRole
 } = require('./middlewares/authMiddleware');
 
+const singleValueBody = require(
+    './middlewares/singleValueMiddleware'
+);
+
 const csrfProtection = require(
     './middlewares/csrfMiddleware'
 );
@@ -222,6 +226,8 @@ app.post(
     requireRole('client', 'delivery', 'commerce'),
     upload.single('image')
 );
+
+app.use(singleValueBody);
 
 app.use(csrfProtection);
 
