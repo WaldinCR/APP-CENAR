@@ -118,14 +118,17 @@ async function renderCheckout(req, res, options = {}) {
         cart.subtotal * itbis.value / 100
     );
 
+    const addressOptions = addresses.map(address => ({
+        ...address,
+        checked: address.id === options.selectedAddress
+    }));
+
     return res.status(options.status || 200).render('client/checkout', {
         title: 'Confirmar pedido',
         commerce: commerceView(commerce),
         cart: cartService.mapCartView(cart),
-        addresses: addresses.map(address => ({
-            ...address,
-            checked: address.id === options.selectedAddress
-        })),
+        addresses: addressOptions,
+        hasSelectedAddress: addressOptions.some(address => address.checked),
         itbisPercentage: itbis.value,
         itbisAmount: formatMoney(itbisAmount),
         total: formatMoney(cart.subtotal + itbisAmount),
