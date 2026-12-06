@@ -74,6 +74,11 @@ const { isProduction } = env;
 
 app.disable('x-powered-by');
 
+// Detrás del proxy HTTPS de la plataforma: cookie secure y límites por IP real del cliente
+if (isProduction) {
+    app.set('trust proxy', 1);
+}
+
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
