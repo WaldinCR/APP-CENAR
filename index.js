@@ -9,6 +9,8 @@ const {
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
+const mongoose = require('mongoose');
+const { MongoStore } = require('connect-mongo');
 const helmet = require('helmet');
 
 const {
@@ -69,6 +71,8 @@ const {
 const app = express();
 
 const PORT = env.port;
+
+const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 2;
 
 const { isProduction } = env;
 
@@ -140,11 +144,19 @@ app.use(session({
 
     saveUninitialized: false,
 
+    store: MongoStore.create({
+        clientPromise: mongoose.connection
+            .asPromise()
+            .then(connection => connection.getClient()),
+        collectionName: 'sessions',
+        ttl: SESSION_MAX_AGE_MS / 1000
+    }),
+
     cookie: {
         httpOnly: true,
         secure: isProduction,
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 60 * 2
+        maxAge: SESSION_MAX_AGE_MS
     }
 }));
 

@@ -36,7 +36,7 @@ npm start     # producción (NODE_ENV=production)
 
 ## Despliegue (producción)
 
-`npm start` arranca con `NODE_ENV=production`. En producción no se usa archivo `.env`: configure las variables en la plataforma de despliegue (vea `.env.production.example`). `SESSION_SECRET` debe tener al menos 32 caracteres. Con `NODE_ENV=production` la cookie de sesión es `secure` (solo HTTPS) y la app confía en el primer proxy (`trust proxy`), como el balanceador HTTPS de la plataforma. Para crear el administrador inicial ejecute `npm run seed:prod` una vez.
+`npm start` arranca con `NODE_ENV=production`. En producción no se usa archivo `.env`: configure las variables en la plataforma de despliegue (vea `.env.production.example`). `SESSION_SECRET` debe tener al menos 32 caracteres. Con `NODE_ENV=production` la cookie de sesión es `secure` (solo HTTPS) y la app confía en el primer proxy (`trust proxy`), como el balanceador HTTPS de la plataforma. Las sesiones se guardan en MongoDB (colección `sessions`, se borran solas al expirar), así sobreviven reinicios del servidor. Para crear el administrador inicial ejecute `npm run seed:prod` una vez.
 
 ## Estructura
 
