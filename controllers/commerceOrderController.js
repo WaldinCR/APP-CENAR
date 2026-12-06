@@ -4,12 +4,16 @@ const commerceOrderService = require(
 
 async function getHome(req, res, next) {
     try {
-        const orders = await commerceOrderService.getOrders(req.commerce);
+        const { orders, pagination } = await commerceOrderService.getOrders(
+            req.commerce,
+            req.query.page
+        );
 
         return res.render('commerce/home', {
             title: 'Pedidos',
             commerce: req.commerce,
-            orders
+            orders,
+            pagination
         });
 
     } catch (error) {

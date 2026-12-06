@@ -4,11 +4,15 @@ const deliveryOrderService = require(
 
 async function getHome(req, res, next) {
     try {
-        const orders = await deliveryOrderService.getOrders(req.delivery);
+        const { orders, pagination } = await deliveryOrderService.getOrders(
+            req.delivery,
+            req.query.page
+        );
 
         return res.render('delivery/home', {
             title: 'Mis entregas',
-            orders
+            orders,
+            pagination
         });
 
     } catch (error) {

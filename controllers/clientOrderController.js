@@ -4,11 +4,15 @@ const clientOrderService = require(
 
 async function getOrders(req, res, next) {
     try {
-        const orders = await clientOrderService.getOrders(req.client);
+        const { orders, pagination } = await clientOrderService.getOrders(
+            req.client,
+            req.query.page
+        );
 
         return res.render('client/orders/index', {
             title: 'Mis pedidos',
-            orders
+            orders,
+            pagination
         });
 
     } catch (error) {
