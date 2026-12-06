@@ -1,18 +1,29 @@
 const mongoose = require('mongoose');
 
+const { Favorite } = require('../models');
+
 const {
-    Commerce,
-    Favorite
-} = require('../models');
+    getActiveCommerce,
+    getActiveCommerceUserIds
+} = require('./clientCommerceService');
 
 async function getAll(client) {
     const favorites = await Favorite.find({ client: client._id })
-        .populate('commerce', 'name logo')
+        .populate('commerce', 'name logo user')
         .sort({ createdAt: -1 })
         .lean();
 
+    const commerces = favorites
+        .map(favorite => favorite.commerce)
+        .filter(Boolean);
+
+    const activeUsers = await getActiveCommerceUserIds(commerces);
+
     return favorites
-        .filter(favorite => favorite.commerce)
+        .filter(favorite =>
+            favorite.commerce &&
+            activeUsers.has(String(favorite.commerce.user))
+        )
         .map(favorite => ({
             commerceId: String(favorite.commerce._id),
             name: favorite.commerce.name,
@@ -21,13 +32,7 @@ async function getAll(client) {
 }
 
 async function add(client, commerceId) {
-    if (!mongoose.isValidObjectId(commerceId)) {
-        return false;
-    }
-
-    const exists = await Commerce.exists({ _id: commerceId });
-
-    if (!exists) {
+    if (!await getActiveCommerce(commerceId)) {
         return false;
     }
 

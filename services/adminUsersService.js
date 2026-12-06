@@ -190,6 +190,22 @@ async function updateStatus(type, userId, isActive) {
         );
     }
 
+    const hasOrderInProgress = () => Order.exists({
+        delivery: userId,
+        status: ORDER_STATUS.IN_PROGRESS
+    });
+
+    const blockedError = () => createError(
+        'No se puede desactivar este delivery porque tiene un pedido en proceso. Inténtelo cuando lo entregue.',
+        409
+    );
+
+    const checkDelivery = config.role === ROLES.DELIVERY && !isActive;
+
+    if (checkDelivery && await hasOrderInProgress()) {
+        throw blockedError();
+    }
+
     const user = await User.findOneAndUpdate(
         {
             _id: userId,
@@ -218,6 +234,12 @@ async function updateStatus(type, userId, isActive) {
             'El usuario no existe o no puede ser modificado.',
             404
         );
+    }
+
+    // Un comercio pudo asignarle un pedido justo antes de desactivarlo
+    if (checkDelivery && await hasOrderInProgress()) {
+        await User.updateOne({ _id: userId }, { $set: { isActive: true } });
+        throw blockedError();
     }
 }
 

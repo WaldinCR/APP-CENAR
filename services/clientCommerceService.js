@@ -154,5 +154,6 @@ module.exports = {
     getCommerceTypes,
     getCommerceType,
     getCommerces,
-    getActiveCommerce
+    getActiveCommerce,
+    getActiveCommerceUserIds
 };

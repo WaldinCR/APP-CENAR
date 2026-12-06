@@ -15,6 +15,9 @@ async function listUsers(req, res, next) {
             type,
             success: req.query.updated === '1'
                 ? 'Estado del usuario actualizado correctamente.'
+                : null,
+            error: req.query.blocked === '1'
+                ? 'No se puede desactivar este delivery porque tiene un pedido en proceso. Inténtelo cuando lo entregue.'
                 : null
         });
 
@@ -50,6 +53,12 @@ async function updateStatus(req, res, next) {
         );
 
     } catch (error) {
+        if (error.status === 409) {
+            return res.redirect(
+                `/admin/users/${req.params.type}?blocked=1`
+            );
+        }
+
         return next(error);
     }
 }

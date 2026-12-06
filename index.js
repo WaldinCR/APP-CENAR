@@ -9,6 +9,8 @@ const {
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
+const mongoose = require('mongoose');
+const { MongoStore } = require('connect-mongo');
 const helmet = require('helmet');
 
 const {
@@ -37,6 +39,8 @@ const deliveryRoutes = require('./routes/deliveryRoutes');
 
 const upload = require('./middlewares/uploadMiddleware');
 
+const { serveUpload } = require('./utils/fileStorage');
+
 const profileRoutes = require('./routes/profileRoutes');
 
 const adminUsersRoutes = require(
@@ -52,6 +56,10 @@ const {
     requireGuest,
     requireRole
 } = require('./middlewares/authMiddleware');
+
+const singleValueBody = require(
+    './middlewares/singleValueMiddleware'
+);
 
 const csrfProtection = require(
     './middlewares/csrfMiddleware'
@@ -70,10 +78,16 @@ const app = express();
 
 const PORT = env.port;
 
-const isProduction =
-    process.env.NODE_ENV === 'production';
+const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 2;
+
+const { isProduction } = env;
 
 app.disable('x-powered-by');
+
+// Detrás del proxy HTTPS de la plataforma: cookie secure y límites por IP real del cliente
+if (isProduction) {
+    app.set('trust proxy', 1);
+}
 
 app.use(helmet({
     contentSecurityPolicy: {
@@ -120,6 +134,8 @@ app.use(express.static(
     path.join(__dirname, 'public')
 ));
 
+app.use('/uploads', serveUpload);
+
 app.use('/bootstrap', express.static(
     path.join(
         __dirname,
@@ -136,11 +152,19 @@ app.use(session({
 
     saveUninitialized: false,
 
+    store: MongoStore.create({
+        clientPromise: mongoose.connection
+            .asPromise()
+            .then(connection => connection.getClient()),
+        collectionName: 'sessions',
+        ttl: SESSION_MAX_AGE_MS / 1000
+    }),
+
     cookie: {
         httpOnly: true,
         secure: isProduction,
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 60 * 2
+        maxAge: SESSION_MAX_AGE_MS
     }
 }));
 
@@ -202,6 +226,8 @@ app.post(
     requireRole('client', 'delivery', 'commerce'),
     upload.single('image')
 );
+
+app.use(singleValueBody);
 
 app.use(csrfProtection);
 

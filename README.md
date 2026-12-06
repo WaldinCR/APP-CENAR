@@ -30,9 +30,13 @@ Si falta alguna variable o no se puede conectar a MongoDB, la aplicación no arr
 
 ```bash
 npm run dev   # development con nodemon
-npm start     # development sin nodemon
 npm run qa    # qa
+npm start     # producción (NODE_ENV=production)
 ```
+
+## Despliegue (producción)
+
+`npm start` arranca con `NODE_ENV=production`. En producción no se usa archivo `.env`: configure las variables en la plataforma de despliegue (vea `.env.production.example`). `SESSION_SECRET` debe tener al menos 32 caracteres. Con `NODE_ENV=production` la cookie de sesión es `secure` (solo HTTPS) y la app confía en el primer proxy (`trust proxy`), como el balanceador HTTPS de la plataforma. Las imágenes subidas (fotos, logos, íconos y productos) se guardan en MongoDB con GridFS (colecciones `uploads.files` y `uploads.chunks`) y se sirven en `/uploads/...`, así no se pierden al redesplegar. Las sesiones se guardan en MongoDB (colección `sessions`, se borran solas al expirar), así sobreviven reinicios del servidor. Para crear el administrador inicial ejecute `npm run seed:prod` una vez.
 
 ## Estructura
 

@@ -2,7 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 
-const ALLOWED_ENVIRONMENTS = ['development', 'qa'];
+const ALLOWED_ENVIRONMENTS = ['development', 'qa', 'production'];
 const REQUIRED_VARIABLES = ['PORT', 'SESSION_SECRET', 'MONGODB_URI'];
 
 const nodeEnv = process.env.NODE_ENV;
@@ -10,9 +10,11 @@ const nodeEnv = process.env.NODE_ENV;
 if (!ALLOWED_ENVIRONMENTS.includes(nodeEnv)) {
     throw new Error(
         `NODE_ENV debe ser uno de: ${ALLOWED_ENVIRONMENTS.join(', ')}. ` +
-        'Use "npm run dev" o "npm run qa".'
+        'Use "npm run dev", "npm run qa" o "npm start".'
     );
 }
+
+const isProduction = nodeEnv === 'production';
 
 const envFile = path.join(__dirname, '..', `.env.${nodeEnv}`);
 
@@ -27,8 +29,14 @@ const missing = REQUIRED_VARIABLES.filter(
 if (missing.length) {
     throw new Error(
         `Faltan variables de entorno para "${nodeEnv}": ${missing.join(', ')}. ` +
-        `Copie .env.${nodeEnv}.example a .env.${nodeEnv} y complete los valores.`
+        (isProduction
+            ? 'Configúrelas en la plataforma de despliegue.'
+            : `Copie .env.${nodeEnv}.example a .env.${nodeEnv} y complete los valores.`)
     );
+}
+
+if (isProduction && process.env.SESSION_SECRET.trim().length < 32) {
+    throw new Error('SESSION_SECRET debe tener al menos 32 caracteres en producción.');
 }
 
 const port = Number(process.env.PORT);
@@ -56,6 +64,7 @@ if (!databaseName) {
 
 module.exports = Object.freeze({
     nodeEnv,
+    isProduction,
     port,
     sessionSecret: process.env.SESSION_SECRET,
     mongodbUri
