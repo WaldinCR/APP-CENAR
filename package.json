@@ -4,13 +4,14 @@
   "description": "proyecto final leo",
   "main": "index.js",
   "scripts": {
-    "start": "cross-env NODE_ENV=development node index.js",
+    "start": "cross-env NODE_ENV=production node index.js",
     "dev": "cross-env NODE_ENV=development nodemon index.js",
     "qa": "cross-env NODE_ENV=qa node index.js",
     "seed:dev": "cross-env NODE_ENV=development node seeds/initialSeed.js",
     "seed:qa": "cross-env NODE_ENV=qa node seeds/initialSeed.js",
+    "seed:prod": "cross-env NODE_ENV=production node seeds/initialSeed.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-},
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WaldinCR/APP-CENAR.git"

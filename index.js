@@ -70,8 +70,7 @@ const app = express();
 
 const PORT = env.port;
 
-const isProduction =
-    process.env.NODE_ENV === 'production';
+const { isProduction } = env;
 
 app.disable('x-powered-by');
 

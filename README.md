@@ -30,9 +30,13 @@ Si falta alguna variable o no se puede conectar a MongoDB, la aplicación no arr
 
 ```bash
 npm run dev   # development con nodemon
-npm start     # development sin nodemon
 npm run qa    # qa
+npm start     # producción (NODE_ENV=production)
 ```
+
+## Despliegue (producción)
+
+`npm start` arranca con `NODE_ENV=production`. En producción no se usa archivo `.env`: configure las variables en la plataforma de despliegue (vea `.env.production.example`). `SESSION_SECRET` debe tener al menos 32 caracteres. Con `NODE_ENV=production` la cookie de sesión es `secure` (solo HTTPS). Para crear el administrador inicial ejecute `npm run seed:prod` una vez.
 
 ## Estructura
 
