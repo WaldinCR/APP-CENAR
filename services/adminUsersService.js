@@ -8,6 +8,8 @@ const {
     ORDER_STATUS
 } = require('../models');
 
+const { paginate } = require('../utils/pagination');
+
 const types = new Map([
     ['clients', {
         role: ROLES.CLIENT,
@@ -145,17 +147,58 @@ async function getCommerces(users) {
     );
 }
 
-async function listUsers(type) {
-    const config = getType(type);
+async function findCommerceUsers(skip, limit) {
+    const page = await User.aggregate([
+        { $match: { role: ROLES.COMMERCE } },
+        {
+            $lookup: {
+                from: Commerce.collection.name,
+                localField: '_id',
+                foreignField: 'user',
+                as: 'commerce'
+            }
+        },
+        {
+            $addFields: {
+                sortName: {
+                    $ifNull: [{ $first: '$commerce.name' }, '$userName']
+                }
+            }
+        },
+        { $sort: { sortName: 1, _id: 1 } },
+        { $skip: skip },
+        { $limit: limit },
+        { $project: { _id: 1 } }
+    ]).collation({ locale: 'es' });
 
     const users = await User.find({
-        role: config.role
-    })
-        .sort({
-            firstName: 1,
-            lastName: 1
-        })
-        .lean();
+        _id: { $in: page.map(user => user._id) }
+    }).lean();
+
+    const byId = new Map(users.map(user => [String(user._id), user]));
+
+    return page.map(user => byId.get(String(user._id))).filter(Boolean);
+}
+
+async function listUsers(type, requestedPage) {
+    const config = getType(type);
+
+    const total = await User.countDocuments({ role: config.role });
+
+    const { skip, limit, view } = paginate(
+        requestedPage,
+        total,
+        `/admin/users/${type}`
+    );
+
+    const users = config.role === ROLES.COMMERCE
+        ? await findCommerceUsers(skip, limit)
+        : await User.find({ role: config.role })
+            .sort({ firstName: 1, lastName: 1, _id: 1 })
+            .collation({ locale: 'es' })
+            .skip(skip)
+            .limit(limit)
+            .lean();
 
     const items = config.role === ROLES.COMMERCE
         ? await getCommerces(users)
@@ -166,7 +209,8 @@ async function listUsers(type) {
         orderLabel: config.orderLabel,
         isCommerce: config.role === ROLES.COMMERCE,
         items,
-        total: items.length
+        total,
+        pagination: view
     };
 }
 

@@ -145,6 +145,10 @@
                                                    name="_csrf"
                                                    value="{{../csrfToken}}">
 
+                                            <input type="hidden"
+                                                   name="page"
+                                                   value="{{../pagination.page}}">
+
                                             {{#if isActive}}
 
                                                 <input type="hidden"
@@ -186,6 +190,8 @@
                     </table>
 
                 </div>
+
+                {{> pagination}}
 
             {{else}}
 

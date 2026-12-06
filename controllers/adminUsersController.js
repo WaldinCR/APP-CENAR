@@ -2,12 +2,15 @@ const adminUsersService = require(
     '../services/adminUsersService'
 );
 
+const { getRequestedPage } = require('../utils/pagination');
+
 async function listUsers(req, res, next) {
     try {
         const { type } = req.params;
 
         const result = await adminUsersService.listUsers(
-            type
+            type,
+            req.query.page
         );
 
         return res.render('admin/users/index', {
@@ -49,13 +52,13 @@ async function updateStatus(req, res, next) {
         );
 
         return res.redirect(
-            `/admin/users/${type}?updated=1`
+            `/admin/users/${type}?updated=1&page=${getRequestedPage(req.body.page)}`
         );
 
     } catch (error) {
         if (error.status === 409) {
             return res.redirect(
-                `/admin/users/${req.params.type}?blocked=1`
+                `/admin/users/${req.params.type}?blocked=1&page=${getRequestedPage(req.body.page)}`
             );
         }
 

@@ -13,6 +13,8 @@ const {
     orderStatusDisplay
 } = require('../utils/formatters');
 
+const { paginate } = require('../utils/pagination');
+
 const MAX_ASSIGN_ATTEMPTS = 3;
 
 function businessError(status, message) {
@@ -50,12 +52,22 @@ function mapOrderSummary(order, commerce) {
     };
 }
 
-async function getOrders(commerce) {
-    const orders = await Order.find({ commerce: commerce._id })
-        .sort({ createdAt: -1 })
+async function getOrders(commerce, requestedPage) {
+    const filter = { commerce: commerce._id };
+    const total = await Order.countDocuments(filter);
+    const { skip, limit, view } = paginate(requestedPage, total, '/commerce');
+
+    const orders = await Order.find(filter)
+        .select('status total items.quantity createdAt')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
         .lean();
 
-    return orders.map(order => mapOrderSummary(order, commerce));
+    return {
+        orders: orders.map(order => mapOrderSummary(order, commerce)),
+        pagination: view
+    };
 }
 
 async function getOrderDetail(commerce, id) {
