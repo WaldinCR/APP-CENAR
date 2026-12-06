@@ -1,7 +1,8 @@
 const express = require('express');
 
 const {
-    rateLimit
+    rateLimit,
+    ipKeyGenerator
 } = require('express-rate-limit');
 
 const authController = require(
@@ -23,20 +24,38 @@ const {
 
 const router = express.Router();
 
+const loginLimitHandler = (req, res) => {
+    return res.status(429).render('auth/login', {
+        layout: 'auth',
+        title: 'Iniciar sesión',
+        error: 'Demasiados intentos. Intente nuevamente más tarde.'
+    });
+};
+
+// Solo cuentan los intentos fallidos; por IP y cuenta, para que varios usuarios en la misma red no se bloqueen entre sí
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
     standardHeaders: true,
     legacyHeaders: false,
     skipSuccessfulRequests: true,
+    keyGenerator: req => {
+        const account = typeof req.body?.email === 'string'
+            ? req.body.email.trim().toLowerCase()
+            : '';
 
-    handler: (req, res) => {
-        return res.status(429).render('auth/login', {
-            layout: 'auth',
-            title: 'Iniciar sesión',
-            error: 'Demasiados intentos. Intente nuevamente más tarde.'
-        });
-    }
+        return `${ipKeyGenerator(req.ip)}|${account}`;
+    },
+    handler: loginLimitHandler
+});
+
+const loginIpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: false,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    handler: loginLimitHandler
 });
 
 router.get(
@@ -48,6 +67,7 @@ router.get(
 router.post(
     '/login',
     requireGuest,
+    loginIpLimiter,
     loginLimiter,
     loginValidator,
     authController.postLogin
