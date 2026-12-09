@@ -1,22 +1,11 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
 function getEmailConfig() {
-    const host = process.env.SMTP_HOST;
-    const port = Number(process.env.SMTP_PORT);
-    const from = process.env.SMTP_FROM;
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM;
     const baseUrl = process.env.APP_BASE_URL;
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
 
-    if (
-        !host ||
-        !Number.isInteger(port) ||
-        port < 1 ||
-        port > 65535 ||
-        !from ||
-        !baseUrl ||
-        Boolean(user) !== Boolean(pass)
-    ) {
+    if (!apiKey || !from || !baseUrl) {
         const error = new Error(
             'El servicio de correo no esta configurado.'
         );
@@ -26,29 +15,40 @@ function getEmailConfig() {
     }
 
     return {
-        host,
-        port,
+        apiKey,
         from,
-        baseUrl,
-        user,
-        pass
+        baseUrl
     };
 }
 
-async function sendActivationEmail(email, token) {
+// Enviar correo utilizando Resend
+async function sendEmail({ to, subject, text }) {
     const config = getEmailConfig();
 
-    const transporter = nodemailer.createTransport({
-        host: config.host,
-        port: config.port,
-        secure: config.port === 465,
-        auth: config.user
-            ? {
-                user: config.user,
-                pass: config.pass
-            }
-            : undefined
+    const resend = new Resend(config.apiKey);
+
+    const { data, error } = await resend.emails.send({
+        from: config.from,
+        to,
+        subject,
+        text
     });
+
+    if (error) {
+        const emailError = new Error(
+            `No fue posible enviar el correo: ${error.message}`
+        );
+
+        emailError.status = 502;
+        throw emailError;
+    }
+
+    return data;
+}
+
+// Enviar correo de activación de cuenta
+async function sendActivationEmail(email, token) {
+    const config = getEmailConfig();
 
     const activationUrl = new URL(
         '/auth/activate',
@@ -57,8 +57,7 @@ async function sendActivationEmail(email, token) {
 
     activationUrl.searchParams.set('token', token);
 
-    await transporter.sendMail({
-        from: config.from,
+    await sendEmail({
         to: email,
         subject: 'Activa tu cuenta de AppCenar',
         text: `Bienvenido a AppCenar.
@@ -73,20 +72,9 @@ Si no solicitaste este registro, ignora este mensaje.`
     });
 }
 
+// Enviar correo de recuperación de contraseña
 async function sendResetPasswordEmail(email, token) {
     const config = getEmailConfig();
-
-    const transporter = nodemailer.createTransport({
-        host: config.host,
-        port: config.port,
-        secure: config.port === 465,
-        auth: config.user
-            ? {
-                user: config.user,
-                pass: config.pass
-            }
-            : undefined
-    });
 
     const resetUrl = new URL(
         '/auth/reset-password',
@@ -95,8 +83,7 @@ async function sendResetPasswordEmail(email, token) {
 
     resetUrl.searchParams.set('token', token);
 
-    await transporter.sendMail({
-        from: config.from,
+    await sendEmail({
         to: email,
         subject: 'Restablece tu contrasena de AppCenar',
         text: `Hemos recibido una solicitud para restablecer tu contrasena.
@@ -115,4 +102,4 @@ module.exports = {
     getEmailConfig,
     sendActivationEmail,
     sendResetPasswordEmail
-};  
+};
