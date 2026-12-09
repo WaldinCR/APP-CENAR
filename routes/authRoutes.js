@@ -32,7 +32,7 @@ const loginLimitHandler = (req, res) => {
     });
 };
 
-// Solo cuentan los intentos fallidos; por IP y cuenta, para que varios usuarios en la misma red no se bloqueen entre sí
+// Solo cuentan los intentos fallidos, por IP y cuenta
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,

@@ -1,5 +1,4 @@
-// Los formularios envían un solo valor por campo; si un campo llega repetido o anidado
-// se conserva el último texto para que no se guarde como "a,b" ni como "[object Object]"
+// Si un campo llega repetido o anidado se conserva el último texto
 function singleValueBody(req, res, next) {
     if (!req.body || typeof req.body !== 'object') {
         return next();

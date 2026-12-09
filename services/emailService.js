@@ -76,7 +76,6 @@ function createBrevoTransport(apiKey) {
     };
 }
 
-// Enviar correo con Nodemailer usando Brevo como transporte
 async function sendEmail({ to, subject, text }) {
     const config = getEmailConfig();
 
@@ -104,7 +103,6 @@ async function sendEmail({ to, subject, text }) {
     }
 }
 
-// Enviar correo de activación de cuenta
 async function sendActivationEmail(email, token) {
     const config = getEmailConfig();
 
@@ -130,7 +128,6 @@ Si no solicitaste este registro, ignora este mensaje.`
     });
 }
 
-// Enviar correo de recuperación de contraseña
 async function sendResetPasswordEmail(email, token) {
     const config = getEmailConfig();
 
