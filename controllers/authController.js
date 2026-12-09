@@ -32,7 +32,7 @@ function getLogin(req, res) {
     }
 
     return res.render('auth/login', {
-        layout: 'auth',
+        authPage: true,
         title: 'Iniciar sesion',
         success
     });
@@ -47,7 +47,7 @@ async function postLogin(req, res, next) {
 
     if (!errors.isEmpty()) {
         return res.status(422).render('auth/login', {
-            layout: 'auth',
+            authPage: true,
             title: 'Iniciar sesion',
             errors: errors.array().map(({ msg, path }) => ({
                 msg,
@@ -69,7 +69,7 @@ async function postLogin(req, res, next) {
 
         if (!home) {
             return res.status(403).render('auth/login', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Iniciar sesion',
                 error: 'El usuario no tiene un rol valido.',
                 email
@@ -92,7 +92,7 @@ async function postLogin(req, res, next) {
     } catch (error) {
         if ([400, 401, 403].includes(error.status)) {
             return res.status(error.status).render('auth/login', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Iniciar sesion',
                 error: error.message,
                 email
@@ -120,7 +120,7 @@ async function logout(req, res, next) {
 
 function getRegister(req, res) {
     return res.render('auth/register', {
-        layout: 'auth',
+        authPage: true,
         title: 'Crear cuenta'
     });
 }
@@ -140,7 +140,7 @@ async function postRegister(req, res, next) {
 
     if (!errors.isEmpty()) {
         return res.status(422).render('auth/register', {
-            layout: 'auth',
+            authPage: true,
             title: 'Crear cuenta',
             errors: errors.array().map(({ msg, path }) => ({
                 msg,
@@ -163,7 +163,7 @@ async function postRegister(req, res, next) {
             return res.status(error.status).render(
                 'auth/register',
                 {
-                    layout: 'auth',
+                    authPage: true,
                     title: 'Crear cuenta',
                     error: error.message,
                     form
@@ -199,7 +199,7 @@ async function renderCommerceRegister(
     return res.status(
         options.status || (catalogError ? 503 : 200)
     ).render('auth/register-commerce', {
-        layout: 'auth',
+        authPage: true,
         title: 'Registrar comercio',
         commerceTypes,
         form: options.form || {},
@@ -275,7 +275,7 @@ async function activateAccount(req, res, next) {
     } catch (error) {
         if (error.status === 400) {
             return res.status(400).render('auth/login', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Activacion de cuenta',
                 error: error.message
             });
@@ -287,7 +287,7 @@ async function activateAccount(req, res, next) {
 
 function getForgotPassword(req, res) {
     return res.render('auth/forgot-password', {
-        layout: 'auth',
+        authPage: true,
         title: 'Recuperar contrasena'
     });
 }
@@ -301,7 +301,7 @@ async function postForgotPassword(req, res, next) {
 
     if (!errors.isEmpty()) {
         return res.status(422).render('auth/forgot-password', {
-            layout: 'auth',
+            authPage: true,
             title: 'Recuperar contrasena',
             errors: errors.array().map(({ msg, path }) => ({
                 msg,
@@ -315,7 +315,7 @@ async function postForgotPassword(req, res, next) {
         await authService.forgotPassword(identifier);
 
         return res.render('auth/forgot-password', {
-            layout: 'auth',
+            authPage: true,
             title: 'Recuperar contrasena',
             success: 'Si existe una cuenta asociada, recibira un correo con las instrucciones.'
         });
@@ -323,7 +323,7 @@ async function postForgotPassword(req, res, next) {
     } catch (error) {
         if (error.status === 503) {
             return res.status(503).render('auth/forgot-password', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Recuperar contrasena',
                 error: 'El servicio de correo no esta disponible.'
             });
@@ -341,7 +341,7 @@ async function getResetPassword(req, res, next) {
 
         return res.status(valid ? 200 : 400)
             .render('auth/reset-password', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Restablecer contrasena',
                 token: valid ? token : null,
                 invalidToken: !valid,
@@ -365,7 +365,7 @@ async function postResetPassword(req, res, next) {
 
         if (!valid) {
             return res.status(400).render('auth/reset-password', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Restablecer contrasena',
                 invalidToken: true,
                 error: 'El enlace es invalido, ha expirado o ya fue utilizado.'
@@ -374,7 +374,7 @@ async function postResetPassword(req, res, next) {
 
         if (!errors.isEmpty()) {
             return res.status(422).render('auth/reset-password', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Restablecer contrasena',
                 errors: errors.array().map(({ msg, path }) => ({
                     msg,
@@ -395,7 +395,7 @@ async function postResetPassword(req, res, next) {
     } catch (error) {
         if (error.status === 400) {
             return res.status(400).render('auth/reset-password', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Restablecer contrasena',
                 invalidToken: true,
                 error: error.message
@@ -408,7 +408,7 @@ async function postResetPassword(req, res, next) {
 
 function getResendActivation(req, res) {
     return res.render('auth/resend-activation', {
-        layout: 'auth',
+        authPage: true,
         title: 'Reenviar activacion'
     });
 }
@@ -422,7 +422,7 @@ async function postResendActivation(req, res, next) {
 
     if (!errors.isEmpty()) {
         return res.status(422).render('auth/resend-activation', {
-            layout: 'auth',
+            authPage: true,
             title: 'Reenviar activacion',
             identifier,
             errors: errors.array().map(({ msg, path }) => ({
@@ -436,7 +436,7 @@ async function postResendActivation(req, res, next) {
         await authService.resendActivation(identifier);
 
         return res.render('auth/resend-activation', {
-            layout: 'auth',
+            authPage: true,
             title: 'Reenviar activacion',
             success: 'Si su cuenta esta pendiente de activacion, recibira un nuevo enlace.'
         });
@@ -444,7 +444,7 @@ async function postResendActivation(req, res, next) {
     } catch (error) {
         if (error.status === 503) {
             return res.status(503).render('auth/resend-activation', {
-                layout: 'auth',
+                authPage: true,
                 title: 'Reenviar activacion',
                 error: 'El servicio de correo no esta disponible.'
             });
