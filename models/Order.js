@@ -1,3 +1,4 @@
+
 const { Schema, model } = require('mongoose');
 const { ORDER_STATUS } = require('./constants');
 const { toJSONPlugin } = require('./plugins');
@@ -44,6 +45,11 @@ const addressSnapshotSchema = new Schema({
 });
 
 const orderSchema = new Schema({
+    seedKey: {
+        type: String,
+        trim: true,
+        select: false
+    },
     client: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -113,15 +119,26 @@ orderSchema.virtual('productCount').get(function () {
     );
 });
 
+orderSchema.index(
+    { seedKey: 1 },
+    {
+        unique: true,
+        sparse: true
+    }
+);
+
 orderSchema.index({ client: 1, createdAt: -1 });
 orderSchema.index({ commerce: 1, createdAt: -1 });
 orderSchema.index({ delivery: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
+
 orderSchema.index(
     { delivery: 1 },
     {
         unique: true,
-        partialFilterExpression: { status: ORDER_STATUS.IN_PROGRESS }
+        partialFilterExpression: {
+            status: ORDER_STATUS.IN_PROGRESS
+        }
     }
 );
 
