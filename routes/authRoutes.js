@@ -26,7 +26,7 @@ const router = express.Router();
 
 const loginLimitHandler = (req, res) => {
     return res.status(429).render('auth/login', {
-        layout: 'auth',
+        authPage: true,
         title: 'Iniciar sesión',
         error: 'Demasiados intentos. Intente nuevamente más tarde.'
     });
@@ -127,7 +127,7 @@ const recoveryLimiter = rateLimit({
 
     handler: (req, res) => {
         return res.status(429).render('auth/forgot-password', {
-            layout: 'auth',
+            authPage: true,
             title: 'Recuperar contrasena',
             error: 'Demasiadas solicitudes. Intente nuevamente mas tarde.'
         });
@@ -170,7 +170,7 @@ const activationLimiter = rateLimit({
 
     handler: (req, res) => {
         return res.status(429).render('auth/resend-activation', {
-            layout: 'auth',
+            authPage: true,
             title: 'Reenviar activacion',
             error: 'Demasiadas solicitudes. Intente nuevamente mas tarde.'
         });

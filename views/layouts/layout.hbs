@@ -13,8 +13,27 @@
 
     <link rel="stylesheet"
           href="/css/styles.css">
+
+    {{#if authPage}}
+    <link rel="stylesheet"
+          href="/css/auth.css">
+    {{/if}}
 </head>
 
+{{#if authPage}}
+<body class="auth-body">
+
+    <main class="auth-main">
+        {{{body}}}
+    </main>
+
+    <script src="/bootstrap/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="/js/auth.js"></script>
+
+</body>
+{{else}}
 <body class="d-flex flex-column min-vh-100">
 
     {{> navbar}}
@@ -31,4 +50,5 @@
     </script>
 
 </body>
+{{/if}}
 </html>
