@@ -1,11 +1,10 @@
-const { Resend } = require('resend');
-
 function getEmailConfig() {
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.RESEND_FROM;
+    const apiKey = process.env.BREVO_API_KEY;
+    const fromEmail = process.env.MAIL_FROM_EMAIL;
+    const fromName = process.env.MAIL_FROM_NAME || 'AppCenar';
     const baseUrl = process.env.APP_BASE_URL;
 
-    if (!apiKey || !from || !baseUrl) {
+    if (!apiKey || !fromEmail || !baseUrl) {
         const error = new Error(
             'El servicio de correo no esta configurado.'
         );
@@ -16,25 +15,38 @@ function getEmailConfig() {
 
     return {
         apiKey,
-        from,
+        fromEmail,
+        fromName,
         baseUrl
     };
 }
 
-// Enviar correo utilizando Resend
+// Enviar correo utilizando la API HTTP de Brevo
 async function sendEmail({ to, subject, text }) {
     const config = getEmailConfig();
 
-    const resend = new Resend(config.apiKey);
+    let response;
 
-    const { data, error } = await resend.emails.send({
-        from: config.from,
-        to,
-        subject,
-        text
-    });
-
-    if (error) {
+    try {
+        response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'api-key': config.apiKey,
+                'content-type': 'application/json',
+                accept: 'application/json'
+            },
+            body: JSON.stringify({
+                sender: {
+                    name: config.fromName,
+                    email: config.fromEmail
+                },
+                to: [{ email: to }],
+                subject,
+                textContent: text
+            }),
+            signal: AbortSignal.timeout(15000)
+        });
+    } catch (error) {
         const emailError = new Error(
             `No fue posible enviar el correo: ${error.message}`
         );
@@ -43,7 +55,18 @@ async function sendEmail({ to, subject, text }) {
         throw emailError;
     }
 
-    return data;
+    const body = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const emailError = new Error(
+            `No fue posible enviar el correo: ${body.message || response.status}`
+        );
+
+        emailError.status = 502;
+        throw emailError;
+    }
+
+    return body;
 }
 
 // Enviar correo de activación de cuenta
