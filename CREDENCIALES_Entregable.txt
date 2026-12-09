@@ -1,0 +1,41 @@
+APPCENAR + APICENAR CREDENCIALES DE DEMOSTRACION Produccion
+
+IMPORTANTE Las cuentas de demostracion utilizan el valor configurado en
+Railway para: SEED_DEMO_PASSWORD
+
+Por seguridad, este documento no contiene el valor de esa variable.
+Introducirlo aqui antes de entregar el documento al evaluador, si la
+entrega requiere contrasenas en texto claro.
+
+ADMINISTRADOR Usuario (APP y API): admin Correo configurado por defecto:
+admin@appcenar.test Contrasena: AdminCenar2026!
+
+COMERCIOS 1. Yaroa Express Usuario: comercio1 Correo:
+comercio1@appcenar.test Contrasena:DemoCenar2026!
+
+2.  Burger House Usuario: comercio2 Correo: comercio2@appcenar.test
+    Contrasena: DemoCenar2026!
+
+3.  Pizzeria Central Usuario: comercio3 Correo: comercio3@appcenar.test
+    Contrasena: DemoCenar2026!
+
+4.  Cafe Cibao Usuario: comercio4 Correo: comercio4@appcenar.test
+    Contrasena: DemoCenar2026!
+
+REPARTIDORES 1. Usuario: delivery1 Correo: delivery1@appcenar.test
+Contrasena: DemoCenar2026!
+
+2.  Usuario: delivery2 Correo: delivery2@appcenar.test Contrasena:
+   DemoCenar2026!
+
+CLIENTES 1. Usuario: cliente1 Correo: cliente1@appcenar.test Contrasena:
+DemoCenar2026!
+
+2.  Usuario: cliente2 Correo: cliente2@appcenar.test Contrasena:
+DemoCenar2026!
+
+URL DE ACCESO https://app-cenar-production-f8a4b362.up.railway.app/
+
+API REST https://api-cenar-production-d9f63f74.up.railway.app/
+
+SWAGGER https://api-cenar-production-d9f63f74.up.railway.app/api-docs
