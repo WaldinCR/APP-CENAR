@@ -1,4 +1,3 @@
-
 const { Resend } = require('resend');
 
 function getEmailConfig() {
@@ -103,5 +102,4 @@ module.exports = {
     getEmailConfig,
     sendActivationEmail,
     sendResetPasswordEmail
-    
 };
